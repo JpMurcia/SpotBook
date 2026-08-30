@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "idx_locales_ubicacion" ON "locales" USING gist ("ubicacion");

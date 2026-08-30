@@ -33,6 +33,7 @@ Thumbs.db
 # Claude Code local overrides (may contain machine-specific settings) —
 # .claude/skills/ itself IS tracked, it's the SpecKit slash-command definitions
 .claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # Drizzle
 packages/database/drizzle/meta/

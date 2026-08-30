@@ -1,0 +1,88 @@
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq } from 'drizzle-orm';
+import {
+  canchas,
+  locales,
+  reservas,
+  solicitudesCancelacion,
+  turnos,
+  usuarios,
+  type Db,
+} from '@spotbook/database';
+import type {
+  CrearReservaInput,
+  CrearReservaResponse,
+  CrearSolicitudCancelacionInput,
+} from '@spotbook/shared-types';
+import { DB } from '../common/database.module';
+import { buildWhatsappLink } from '../common/whatsapp-link.util';
+
+@Injectable()
+export class ReservasService {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async crear(jugadorId: string, input: CrearReservaInput): Promise<CrearReservaResponse> {
+    return this.db.transaction(async (tx) => {
+      const [turno] = await tx.select().from(turnos).where(eq(turnos.id, input.turnoId)).limit(1);
+      if (!turno) throw new NotFoundException('Turno no encontrado');
+      if (turno.estado !== 'disponible') {
+        throw new ConflictException('El turno ya no está disponible');
+      }
+
+      const [cancha] = await tx.select().from(canchas).where(eq(canchas.id, turno.canchaId)).limit(1);
+      const [local] = await tx.select().from(locales).where(eq(locales.id, cancha.localId)).limit(1);
+      const [propietario] = await tx
+        .select()
+        .from(usuarios)
+        .where(eq(usuarios.id, local.propietarioId))
+        .limit(1);
+
+      // Compare-and-swap: solo gana la primera transacción que vea estado='disponible'.
+      // Esto es lo que realmente impide el doble booking bajo concurrencia (FR-004),
+      // el chequeo de arriba es solo un fail-fast optimista.
+      const actualizados = await tx
+        .update(turnos)
+        .set({ estado: 'reservado' })
+        .where(and(eq(turnos.id, turno.id), eq(turnos.estado, 'disponible')))
+        .returning();
+      if (actualizados.length === 0) {
+        throw new ConflictException('El turno ya no está disponible');
+      }
+
+      const [reserva] = await tx
+        .insert(reservas)
+        .values({ turnoId: turno.id, jugadorId, estado: 'confirmada' })
+        .returning();
+
+      const whatsappLink = buildWhatsappLink({
+        telefonoPropietario: propietario.telefono,
+        nombreCancha: `${local.nombre} - ${cancha.tipoDeporte}`,
+        fecha: turno.fecha,
+        horaInicio: turno.horaInicio,
+      });
+
+      return { reserva, whatsappLink };
+    });
+  }
+
+  async misReservas(jugadorId: string) {
+    return this.db.select().from(reservas).where(eq(reservas.jugadorId, jugadorId));
+  }
+
+  async solicitarCancelacion(
+    jugadorId: string,
+    reservaId: string,
+    input: CrearSolicitudCancelacionInput,
+  ) {
+    const [reserva] = await this.db.select().from(reservas).where(eq(reservas.id, reservaId)).limit(1);
+    if (!reserva || reserva.jugadorId !== jugadorId) {
+      throw new ForbiddenException('No puedes solicitar la cancelación de esta reserva');
+    }
+
+    const [solicitud] = await this.db
+      .insert(solicitudesCancelacion)
+      .values({ reservaId, motivo: input.motivo ?? null })
+      .returning();
+    return solicitud;
+  }
+}

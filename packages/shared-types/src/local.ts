@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { EstadoAprobacionLocal, TipoServicio } from './enums';
+
+export const Coordenadas = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+export type Coordenadas = z.infer<typeof Coordenadas>;
+
+export const FotoLocal = z.object({
+  id: z.string().uuid(),
+  url: z.string().url(),
+  orden: z.number().int().nonnegative(),
+});
+export type FotoLocal = z.infer<typeof FotoLocal>;
+
+export const Local = z.object({
+  id: z.string().uuid(),
+  propietarioId: z.string().uuid(),
+  nombre: z.string().min(1),
+  direccionTexto: z.string().min(1),
+  ubicacion: Coordenadas,
+  estadoAprobacion: EstadoAprobacionLocal,
+  servicios: z.array(TipoServicio),
+  fotos: z.array(FotoLocal).default([]),
+  createdAt: z.coerce.date(),
+});
+export type Local = z.infer<typeof Local>;
+
+export const CrearLocalInput = z.object({
+  nombre: z.string().min(1),
+  direccionTexto: z.string().min(1),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+export type CrearLocalInput = z.infer<typeof CrearLocalInput>;
+
+export const ActualizarServiciosInput = z.object({
+  servicios: z.array(TipoServicio),
+});
+export type ActualizarServiciosInput = z.infer<typeof ActualizarServiciosInput>;

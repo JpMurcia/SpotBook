@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "SpotBook",
+    "slug": "spotbook-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Se usa tu ubicación para mostrar canchas cercanas en el mapa."
+        }
+      ]
+    ]
+  }
+}

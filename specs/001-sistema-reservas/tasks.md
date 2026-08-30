@@ -21,15 +21,15 @@ description: "Task list for 001-sistema-reservas"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Inicializar repositorio git en la raíz y crear `.gitignore` (`node_modules/`, `dist/`, `.next/`, `.expo/`, `.env`, y `.claude/` según la advertencia de seguridad de `specify init`)
-- [ ] T002 Commit inicial con el estado actual del proyecto (SpecKit, `docker-compose.yml`, estructura de `apps/`/`packages/`, `specs/001-sistema-reservas/`)
-- [ ] T003 [P] Scaffold del backend NestJS en `apps/backend` con estructura `src/{auth,jugador,propietario,superadmin,common}`
-- [ ] T004 [P] Scaffold de Next.js (App Router) en `apps/web`
-- [ ] T005 [P] Scaffold de Expo en `apps/mobile`
-- [ ] T006 [P] Inicializar `packages/database` como paquete npm con Drizzle Kit configurado contra `DATABASE_URL`
-- [ ] T007 [P] Inicializar `packages/shared-types` como paquete npm con dependencia `zod`
-- [ ] T008 Configurar `tsconfig.json` base en la raíz, extendido por cada app/paquete
-- [ ] T009 [P] Configurar ESLint + Prettier compartidos en la raíz
+- [X] T001 Inicializar repositorio git en la raíz y crear `.gitignore` (`node_modules/`, `dist/`, `.next/`, `.expo/`, `.env`, y `.claude/` según la advertencia de seguridad de `specify init`)
+- [X] T002 Commit inicial con el estado actual del proyecto (SpecKit, `docker-compose.yml`, estructura de `apps/`/`packages/`, `specs/001-sistema-reservas/`)
+- [X] T003 [P] Scaffold del backend NestJS en `apps/backend` con estructura `src/{auth,jugador,propietario,superadmin,common}`
+- [X] T004 [P] Scaffold de Next.js (App Router) en `apps/web`
+- [X] T005 [P] Scaffold de Expo en `apps/mobile`
+- [X] T006 [P] Inicializar `packages/database` como paquete npm con Drizzle Kit configurado contra `DATABASE_URL`
+- [X] T007 [P] Inicializar `packages/shared-types` como paquete npm con dependencia `zod`
+- [X] T008 Configurar `tsconfig.json` base en la raíz, extendido por cada app/paquete
+- [X] T009 [P] Configurar ESLint + Prettier compartidos en la raíz
 
 **Checkpoint**: monorepo instalable (`npm install` en la raíz resuelve los 5 workspaces).
 
@@ -39,15 +39,15 @@ description: "Task list for 001-sistema-reservas"
 
 **⚠️ CRITICAL**: ninguna historia de usuario puede empezar hasta completar esta fase.
 
-- [ ] T010 Definir el schema Drizzle completo en `packages/database/src/schema.ts` (tablas de [data-model.md](data-model.md): `usuarios`, `locales`, `fotos_local`, `servicios`, `local_servicios`, `canchas`, `turnos`, `reservas`, `solicitudes_cancelacion`), incluyendo el índice GiST sobre `locales.ubicacion`
-- [ ] T011 Generar y aplicar la migración inicial en `packages/database/migrations/` (incluye `CREATE EXTENSION IF NOT EXISTS postgis;`)
-- [ ] T012 [P] Script de seed en `packages/database/src/seed.ts` (propietario, local `aprobado`, cancha `futbol_5`, turnos `disponible` de hoy — usado por [quickstart.md](quickstart.md))
-- [ ] T013 [P] Esquemas Zod base (un archivo por entidad) en `packages/shared-types/src/`
-- [ ] T014 Implementar módulo de autenticación (JWT access+refresh, hash `argon2`) en `apps/backend/src/auth/` según [contracts/auth.md](contracts/auth.md)
-- [ ] T015 [P] Implementar guards de rol (`JugadorGuard`, `PropietarioGuard`, `SuperAdminGuard`) en `apps/backend/src/common/guards/`
-- [ ] T016 Configurar el provider de Drizzle inyectable hacia `packages/database` en `apps/backend/src/common/database.module.ts`
-- [ ] T017 [P] Configurar filtro de excepciones HTTP global en `apps/backend/src/common/http-exception.filter.ts`
-- [ ] T018 Configurar `ConfigModule`/`.env` en `apps/backend` apuntando al `DATABASE_URL` de `docker-compose.yml` (puerto 5401)
+- [X] T010 Definir el schema Drizzle completo en `packages/database/src/schema.ts` (tablas de [data-model.md](data-model.md): `usuarios`, `locales`, `fotos_local`, `servicios`, `local_servicios`, `canchas`, `turnos`, `reservas`, `solicitudes_cancelacion`), incluyendo el índice GiST sobre `locales.ubicacion`
+- [X] T011 Generar y aplicar la migración inicial en `packages/database/migrations/` (incluye `CREATE EXTENSION IF NOT EXISTS postgis;`)
+- [X] T012 [P] Script de seed en `packages/database/src/seed.ts` (propietario, local `aprobado`, cancha `futbol_5`, turnos `disponible` de hoy — usado por [quickstart.md](quickstart.md))
+- [X] T013 [P] Esquemas Zod base (un archivo por entidad) en `packages/shared-types/src/`
+- [X] T014 Implementar módulo de autenticación (JWT access+refresh, hash `argon2`) en `apps/backend/src/auth/` según [contracts/auth.md](contracts/auth.md)
+- [X] T015 [P] Implementar guards de rol (`JugadorGuard`, `PropietarioGuard`, `SuperAdminGuard`) en `apps/backend/src/common/guards/`
+- [X] T016 Configurar el provider de Drizzle inyectable hacia `packages/database` en `apps/backend/src/common/database.module.ts`
+- [X] T017 [P] Configurar filtro de excepciones HTTP global en `apps/backend/src/common/http-exception.filter.ts`
+- [X] T018 Configurar `ConfigModule`/`.env` en `apps/backend` apuntando al `DATABASE_URL` de `docker-compose.yml` (puerto 5401)
 
 **Checkpoint**: fundación lista — las historias de usuario pueden empezar en paralelo.
 
@@ -59,20 +59,22 @@ description: "Task list for 001-sistema-reservas"
 
 **Independent Test**: con los datos sembrados en T012, ejecutar el flujo del paso 5 de [quickstart.md](quickstart.md) sin que el Módulo Propietario esté operativo.
 
-- [ ] T019 [P] [US1] Crear `JugadorModule` en `apps/backend/src/jugador/jugador.module.ts`
-- [ ] T020 [US1] Implementar `GET /canchas/search` (`ST_DWithin`, ver [research.md §5](research.md)) en `apps/backend/src/jugador/canchas.controller.ts` + `canchas.service.ts`
-- [ ] T021 [US1] Implementar `GET /locales/:id` en `apps/backend/src/jugador/locales.controller.ts`
-- [ ] T022 [US1] Implementar `GET /canchas/:id/turnos` en `apps/backend/src/jugador/turnos.controller.ts`
-- [ ] T023 [US1] Implementar `POST /reservas` (transacción apoyada en el `UNIQUE (cancha_id, fecha, hora_inicio)` de data-model.md) en `apps/backend/src/jugador/reservas.controller.ts` + `reservas.service.ts`
-- [ ] T024 [US1] Implementar `GET /reservas/me` en `apps/backend/src/jugador/reservas.controller.ts`
-- [ ] T025 [US1] Implementar `POST /reservas/:id/solicitudes-cancelacion` en `apps/backend/src/jugador/solicitudes-cancelacion.controller.ts`
-- [ ] T026 [P] [US1] Utilidad de generación de enlace `wa.me` en `apps/backend/src/common/whatsapp-link.util.ts`
-- [ ] T027 [P] [US1] Pantalla de mapa + filtros por deporte (`react-native-maps`, `expo-location`) en `apps/mobile/src/screens/MapaScreen.tsx`
-- [ ] T028 [P] [US1] Pantalla de detalle de local + selección de turno en `apps/mobile/src/screens/LocalDetalleScreen.tsx`
-- [ ] T029 [US1] Pantalla de confirmación de reserva + apertura del enlace de WhatsApp en `apps/mobile/src/screens/ConfirmarReservaScreen.tsx`
-- [ ] T030 [US1] Cliente HTTP hacia `apps/backend` (tipado con `packages/shared-types`) en `apps/mobile/src/lib/api.ts`
+- [X] T019 [P] [US1] Crear `JugadorModule` en `apps/backend/src/jugador/jugador.module.ts`
+- [X] T020 [US1] Implementar `GET /canchas/search` (`ST_DWithin`, ver [research.md §5](research.md)) en `apps/backend/src/jugador/canchas.controller.ts` + `canchas.service.ts`
+- [X] T021 [US1] Implementar `GET /locales/:id` en `apps/backend/src/jugador/locales.controller.ts`
+- [X] T022 [US1] Implementar `GET /canchas/:id/turnos` en `apps/backend/src/jugador/turnos.controller.ts`
+- [X] T023 [US1] Implementar `POST /reservas` (transacción apoyada en el `UNIQUE (cancha_id, fecha, hora_inicio)` de data-model.md) en `apps/backend/src/jugador/reservas.controller.ts` + `reservas.service.ts`
+- [X] T024 [US1] Implementar `GET /reservas/me` en `apps/backend/src/jugador/reservas.controller.ts`
+- [X] T025 [US1] Implementar `POST /reservas/:id/solicitudes-cancelacion` en `apps/backend/src/jugador/solicitudes-cancelacion.controller.ts`
+- [X] T026 [P] [US1] Utilidad de generación de enlace `wa.me` en `apps/backend/src/common/whatsapp-link.util.ts`
+- [X] T027 [P] [US1] Pantalla de mapa + filtros por deporte (`react-native-maps`, `expo-location`) en `apps/mobile/src/screens/MapaScreen.tsx`
+- [X] T028 [P] [US1] Pantalla de detalle de local + selección de turno en `apps/mobile/src/screens/LocalDetalleScreen.tsx`
+- [X] T029 [US1] Pantalla de confirmación de reserva + apertura del enlace de WhatsApp en `apps/mobile/src/screens/ConfirmarReservaScreen.tsx`
+- [X] T030 [US1] Cliente HTTP hacia `apps/backend` (tipado con `packages/shared-types`) en `apps/mobile/src/lib/api.ts`
 
 **Checkpoint**: US1 funcional y probable de forma independiente (MVP).
+
+**Nota de implementación**: T025 (`solicitudes-cancelacion`) quedó implementado dentro de `reservas.controller.ts`/`reservas.service.ts` en vez de un archivo separado — mismo recurso (`/reservas/:id/solicitudes-cancelacion`), sin justificar un controller propio para un solo endpoint.
 
 ---
 
@@ -190,3 +192,4 @@ Task: "Pantalla de detalle de local en apps/mobile/src/screens/LocalDetalleScree
 - `[P]` = archivos distintos, sin dependencias pendientes.
 - No se generaron tareas de test por historia (no solicitado en spec.md); T048 cubre hardening y T047 la validación manual.
 - Commitear tras cada tarea o grupo lógico (T001-T002 ya dejan el repo listo para eso).
+- **Estado actual**: T001-T030 completas (Setup + Foundational + US1, el MVP). T031-T050 (Propietario, SuperAdmin, Polish) pendientes — ver conversación para decidir si continuar.
