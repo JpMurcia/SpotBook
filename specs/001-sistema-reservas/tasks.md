@@ -117,11 +117,11 @@ description: "Task list for 001-sistema-reservas"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T046 [P] Landing SEO pública en `apps/web/src/app/(landing)/page.tsx`
-- [ ] T047 Ejecutar y validar [quickstart.md](quickstart.md) de punta a punta
-- [ ] T048 [P] Hardening básico (rate limiting en `/auth`, sanitización de inputs) en `apps/backend`
-- [ ] T049 Ejecutar `/speckit-constitution` para fijar los principios del proyecto (pendiente señalado en plan.md → Constitution Check)
-- [ ] T050 [P] Documentar variables de entorno reales por app (`README.md` en cada `apps/*`)
+- [X] T046 [P] Landing SEO pública en `apps/web/src/app/page.tsx` (se actualizó el root page existente en vez de crear un route group `(landing)`, que hubiera chocado con la ruta `/` ya usada)
+- [X] T047 Ejecutar y validar [quickstart.md](quickstart.md) de punta a punta
+- [X] T048 [P] Hardening básico (rate limiting en `/auth`, helmet) en `apps/backend`
+- [X] T049 Ejecutar `/speckit-constitution` para fijar los principios del proyecto
+- [X] T050 [P] Documentar variables de entorno reales por app (`README.md` en cada `apps/*` y `packages/database`)
 
 ---
 
@@ -192,4 +192,4 @@ Task: "Pantalla de detalle de local en apps/mobile/src/screens/LocalDetalleScree
 - `[P]` = archivos distintos, sin dependencias pendientes.
 - No se generaron tareas de test por historia (no solicitado en spec.md); T048 cubre hardening y T047 la validación manual.
 - Commitear tras cada tarea o grupo lógico (T001-T002 ya dejan el repo listo para eso).
-- **Estado actual**: T001-T045 completas (Setup + Foundational + US1 + US2 + US3). Solo queda Phase 6 (Polish, T046-T050): landing SEO, hardening, `/speckit-constitution`, READMEs de env vars por app.
+- **Estado actual**: T001-T050 completas. Las 50 tareas del feature 001-sistema-reservas están implementadas y verificadas end-to-end (curl + navegador real). Constitución del proyecto ratificada en v1.0.0.

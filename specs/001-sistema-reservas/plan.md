@@ -32,11 +32,17 @@ Plataforma multi-tenant de reserva de canchas sintéticas (fútbol y voleibol) c
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-`.specify/memory/constitution.md` todavía **no ha sido ratificado** para este proyecto (contiene únicamente los placeholders del template genérico de SpecKit, sin principios propios). No hay gates de constitución que evaluar todavía — no se registra ninguna violación porque no hay reglas definidas contra las cuales chequear.
+`.specify/memory/constitution.md` fue ratificado como v1.0.0 el 2026-08-30 (posterior a la
+implementación de US1-US3; ver T049 en tasks.md). Re-chequeo retroactivo contra los 5
+principios:
 
-**Acción recomendada**: correr `/speckit-constitution` antes de `/speckit-implement` para fijar principios propios del proyecto (p. ej. cobertura de tests mínima, convenciones de API, límites de complejidad). No es bloqueante para continuar con `/speckit-tasks`, pero sí antes de escribir código de producción.
+- **I. TypeScript en todo el stack** — cumple (todo `apps/*` y `packages/*` es TS estricto).
+- **II. Simplicidad sobre abstracción prematura** — cumple (npm workspaces, sin capa de test no solicitada).
+- **III. Verificación real antes de completar una fase** — cumple (cada fase se validó con curl y/o navegador real antes de reportarse como hecha).
+- **IV. Aislamiento multi-tenant y por rol** — cumple (`LocalesService.assertPropietario`, `RolesGuard` en todos los controladores de Propietario/SuperAdmin).
+- **V. Zod como única fuente de verdad** — cumple (`packages/shared-types`, `ZodValidationPipe` en todos los endpoints).
 
-*(Re-check post Phase 1: sin cambios — mismo estado, no ratificada.)*
+Sin violaciones registradas.
 
 ## Project Structure
 

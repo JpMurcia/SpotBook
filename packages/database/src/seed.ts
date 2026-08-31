@@ -77,7 +77,10 @@ async function main() {
     })
     .returning();
 
-  const hoy = new Date().toISOString().slice(0, 10);
+  // Fecha local de Colombia (no UTC): toISOString() da la fecha UTC, que ya es
+  // "mañana" durante la noche en UTC-5 — desalinea el seed con quienes prueban
+  // el quickstart en horario local.
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
   await db.insert(turnos).values([
     { canchaId: cancha.id, fecha: hoy, horaInicio: '18:00', duracionMinutos: 60, estado: 'disponible' },
     { canchaId: cancha.id, fecha: hoy, horaInicio: '19:00', duracionMinutos: 60, estado: 'disponible' },

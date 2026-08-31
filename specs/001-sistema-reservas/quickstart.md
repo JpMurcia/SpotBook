@@ -47,17 +47,18 @@ curl -X POST http://localhost:3001/auth/register \
 curl "http://localhost:3001/canchas/search?lat=4.6097&lng=-74.0817&radiusKm=5&deporte=futbol_5"
 # Debe devolver la cancha sembrada en el paso 3 con su distancia en km
 
-# 3. Listar turnos disponibles de esa cancha
-curl "http://localhost:3001/canchas/{cancha_id}/turnos?fecha=2026-08-30"
+# 3. Listar turnos disponibles de esa cancha (fecha de HOY, hora local Colombia —
+#    el seed usa America/Bogota, no UTC; en la noche esos dos difieren)
+curl "http://localhost:3001/canchas/{cancha_id}/turnos?fecha=$(date +%Y-%m-%d)"
 
-# 4. Confirmar una reserva
+# 4. Confirmar una reserva (el body usa camelCase, como todos los DTOs de packages/shared-types)
 curl -X POST http://localhost:3001/reservas \
   -H "Authorization: Bearer {accessToken}" -H "Content-Type: application/json" \
-  -d '{"turno_id":"{turno_id}"}'
+  -d '{"turnoId":"{turno_id}"}'
 # Respuesta esperada: { reserva: {...}, whatsappLink: "https://wa.me/..." }
 ```
 
-**Resultado esperado** (Success Criteria SC-001 y SC-003, ver spec.md): la reserva queda `confirmada`, el turno pasa a `reservado`, el link de WhatsApp trae precargados cancha/fecha/hora, y un segundo intento de `POST /reservas` sobre el mismo `turno_id` responde 409 (no se permite doble reserva).
+**Resultado esperado** (Success Criteria SC-001 y SC-003, ver spec.md): la reserva queda `confirmada`, el turno pasa a `reservado`, el link de WhatsApp trae precargados cancha/fecha/hora, y un segundo intento de `POST /reservas` sobre el mismo `turnoId` responde 409 (no se permite doble reserva).
 
 ## 6. Levantar los clientes
 
