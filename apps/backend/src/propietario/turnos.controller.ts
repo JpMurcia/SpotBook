@@ -1,16 +1,22 @@
 import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { BloquearTurnoInput } from '@spotbook/shared-types';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { BloquearTurnoInput, Turno } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { zodSchema } from '../common/swagger-zod.util';
 import { TurnosService } from './turnos.service';
 
 interface AuthedRequest extends Request {
   user: AuthUser;
 }
 
+@ApiTags('propietario')
+@ApiBearerAuth('accessToken')
+@ApiResponse({ status: 401, description: 'No autenticado' })
+@ApiResponse({ status: 403, description: 'Rol distinto de propietario, o cancha de otro propietario' })
 @Controller('canchas')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('propietario')
@@ -18,6 +24,11 @@ export class TurnosController {
   constructor(private readonly turnosService: TurnosService) {}
 
   @Post(':id/turnos/bloqueo')
+  @ApiOperation({ summary: 'Bloquear manualmente un turno (mantenimiento, reserva presencial)' })
+  @ApiParam({ name: 'id', description: 'ID de la cancha' })
+  @ApiBody({ schema: zodSchema(BloquearTurnoInput) })
+  @ApiResponse({ status: 201, description: 'Turno bloqueado', schema: zodSchema(Turno) })
+  @ApiResponse({ status: 409, description: 'El turno ya estaba reservado' })
   bloquear(
     @Req() req: AuthedRequest,
     @Param('id') canchaId: string,
