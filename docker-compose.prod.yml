@@ -1,0 +1,78 @@
+name: spotbook-prod
+
+# Docker de PRODUCCIÓN — `name:` fijo y distinto al de docker-compose.yml (dev) a
+# propósito: sin esto, Compose usa el nombre de la carpeta como "proyecto" para AMBOS
+# archivos, los trata como el mismo proyecto, y un `up` de este archivo puede
+# recrear/destruir el contenedor del `postgres` de desarrollo (ya pasó una vez
+# verificando esto — los datos sobrevivieron porque el volumen nombrado es distinto,
+# pero el contenedor de dev se cayó igual). Con `name:` explícito y distinto, ambos
+# stacks son proyectos Compose independientes y no pueden pisarse. — imágenes optimizadas (multi-stage, sin volúmenes de código),
+# puertos 4000/4001/5402 — distintos a los 3000/3001/5401 de desarrollo, para poder
+# levantar ambos stacks al mismo tiempo sin choque de puertos.
+#
+# Uso: docker compose -f docker-compose.prod.yml up -d --build
+#
+# Variables de entorno requeridas (crear un archivo `.env` junto a este compose;
+# docker compose lo carga automáticamente — NO se commitea):
+#   POSTGRES_PASSWORD=<contraseña real, distinta a la de desarrollo>
+#   JWT_ACCESS_SECRET=<secreto real, nunca el default de desarrollo>
+#   JWT_REFRESH_SECRET=<secreto real, nunca el default de desarrollo>
+# Si se usa una base de datos administrada (Supabase/RDS/etc.) en vez del servicio
+# `postgres` de abajo, sobreescribir DATABASE_URL del servicio `backend` y quitar
+# el servicio `postgres` de este archivo.
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: canchas_postgres_prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin_canchas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: canchas_db
+    ports:
+      - "5402:5432"
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_canchas -d canchas_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: prod
+    container_name: canchas_backend_prod
+    restart: unless-stopped
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgresql://admin_canchas:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}@postgres:5432/canchas_db
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?falta JWT_ACCESS_SECRET en .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?falta JWT_REFRESH_SECRET en .env}
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: prod
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4001}
+    container_name: canchas_web_prod
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data_prod:
