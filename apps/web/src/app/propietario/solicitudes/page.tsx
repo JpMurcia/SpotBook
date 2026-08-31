@@ -30,22 +30,32 @@ export default function SolicitudesCancelacionPage() {
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Solicitudes de cancelación pendientes</h1>
-      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
-      {solicitudes.length === 0 && <p>No hay solicitudes pendientes.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+    <div>
+      <h1 className="text-2xl font-bold text-slate-900">Solicitudes de cancelación pendientes</h1>
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {solicitudes.length === 0 && <p className="mt-4 text-sm text-ink-muted">No hay solicitudes pendientes.</p>}
+      <ul className="mt-6 flex flex-col gap-3">
         {solicitudes.map((s) => (
-          <li key={s.id} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16, marginBottom: 12 }}>
-            <div>Reserva: {s.reservaId}</div>
-            <div style={{ color: '#666', fontSize: 14 }}>Motivo: {s.motivo ?? '(sin motivo)'}</div>
-            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-              <button onClick={() => resolver(s.id, 'aprobada')}>Aprobar (libera el turno)</button>
-              <button onClick={() => resolver(s.id, 'rechazada')}>Rechazar</button>
+          <li key={s.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="text-sm text-slate-900">Reserva: {s.reservaId}</div>
+            <div className="text-sm text-ink-muted">Motivo: {s.motivo ?? '(sin motivo)'}</div>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => resolver(s.id, 'aprobada')}
+                className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white"
+              >
+                Aprobar (libera el turno)
+              </button>
+              <button
+                onClick={() => resolver(s.id, 'rechazada')}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-slate-300"
+              >
+                Rechazar
+              </button>
             </div>
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

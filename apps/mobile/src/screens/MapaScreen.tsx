@@ -43,30 +43,42 @@ export default function MapaScreen({
 
   if (error) {
     return (
-      <View style={styles.centrado}>
-        <Text>{error}</Text>
+      <View className="flex-1 items-center justify-center p-4">
+        <Text className="text-center text-slate-600">{error}</Text>
       </View>
     );
   }
 
   if (!ubicacion) {
     return (
-      <View style={styles.centrado}>
-        <ActivityIndicator />
-        <Text>Obteniendo ubicación...</Text>
+      <View className="flex-1 items-center justify-center p-4">
+        <ActivityIndicator color="#22c55e" />
+        <Text className="mt-2 text-slate-600">Obteniendo ubicación...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView horizontal style={styles.filtros} showsHorizontalScrollIndicator={false}>
+    <View className="flex-1">
+      <ScrollView horizontal className="grow-0 p-2" showsHorizontalScrollIndicator={false}>
         <Pressable onPress={() => setDeporte(undefined)}>
-          <Text style={[styles.filtro, !deporte && styles.filtroActivo]}>Todos</Text>
+          <Text
+            className={`mr-2 overflow-hidden rounded-2xl px-3 py-1.5 text-sm ${
+              !deporte ? 'bg-brand font-semibold text-surface-dark' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            Todos
+          </Text>
         </Pressable>
         {DEPORTES.map((d) => (
           <Pressable key={d} onPress={() => setDeporte(d)}>
-            <Text style={[styles.filtro, deporte === d && styles.filtroActivo]}>{d}</Text>
+            <Text
+              className={`mr-2 overflow-hidden rounded-2xl px-3 py-1.5 text-sm ${
+                deporte === d ? 'bg-brand font-semibold text-surface-dark' : 'bg-slate-100 text-slate-600'
+              }`}
+            >
+              {d}
+            </Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -86,31 +98,21 @@ export default function MapaScreen({
             title={cancha.local.nombre}
             description={`${cancha.tipoDeporte} · ${cancha.distanciaKm.toFixed(1)} km`}
             onPress={() => onSeleccionarLocal(cancha.localId)}
+            pinColor="#16a34a"
           />
         ))}
       </MapView>
-      {cargando && <ActivityIndicator style={styles.overlay} />}
+      {cargando && <ActivityIndicator color="#22c55e" style={styles.overlay} />}
       {!cargando && canchas.length === 0 && (
-        <Text style={styles.vacio}>No hay canchas disponibles con este filtro.</Text>
+        <Text className="absolute bottom-6 self-center rounded-lg bg-white px-3 py-2 text-sm text-slate-600 shadow">
+          No hay canchas disponibles con este filtro.
+        </Text>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  centrado: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  filtros: { flexGrow: 0, padding: 8 },
-  filtro: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginRight: 8,
-    borderRadius: 16,
-    backgroundColor: '#eee',
-    overflow: 'hidden',
-  },
-  filtroActivo: { backgroundColor: '#1d4ed8', color: '#fff' },
   mapa: { flex: 1 },
   overlay: { position: 'absolute', top: '50%', alignSelf: 'center' },
-  vacio: { position: 'absolute', bottom: 24, alignSelf: 'center', backgroundColor: '#fff', padding: 8 },
 });

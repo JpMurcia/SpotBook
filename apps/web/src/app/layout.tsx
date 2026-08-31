@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
   title: 'SpotBook — Reserva canchas de fútbol y voleibol',
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" style={{ colorScheme: 'light' }}>
-      <body style={{ margin: 0, background: '#fff', color: '#111' }}>{children}</body>
+    <html lang="es">
+      <body className="m-0 bg-white font-sans text-slate-900 antialiased">{children}</body>
     </html>
   );
 }

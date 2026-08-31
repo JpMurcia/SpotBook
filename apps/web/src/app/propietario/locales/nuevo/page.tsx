@@ -7,6 +7,13 @@ import { api } from '@/lib/api';
 const SERVICIOS_DISPONIBLES = ['iluminacion_nocturna', 'parqueadero', 'vestidores', 'cafeteria', 'wifi'];
 const DEPORTES = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol'];
 
+const inputClass =
+  'rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand';
+const buttonClass =
+  'rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white disabled:opacity-60';
+const buttonSecondaryClass =
+  'rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300';
+
 export default function NuevoLocalPage() {
   const router = useRouter();
   const [paso, setPaso] = useState<'datos' | 'detalles'>('datos');
@@ -74,83 +81,129 @@ export default function NuevoLocalPage() {
 
   if (paso === 'datos') {
     return (
-      <main style={{ maxWidth: 480, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-        <h1>Nuevo local</h1>
-        <form onSubmit={crearLocal} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <input placeholder="Nombre del local" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+      <div className="mx-auto max-w-md">
+        <h1 className="text-2xl font-bold text-slate-900">Nuevo local</h1>
+        <form
+          onSubmit={crearLocal}
+          className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
           <input
+            className={inputClass}
+            placeholder="Nombre del local"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            required
+          />
+          <input
+            className={inputClass}
             placeholder="Dirección"
             value={direccionTexto}
             onChange={(e) => setDireccionTexto(e.target.value)}
             required
           />
-          <input placeholder="Latitud" value={lat} onChange={(e) => setLat(e.target.value)} required />
-          <input placeholder="Longitud" value={lng} onChange={(e) => setLng(e.target.value)} required />
-          {error && <p style={{ color: '#dc2626' }}>{error}</p>}
-          <button type="submit">Crear local</button>
+          <div className="flex gap-3">
+            <input
+              className={`${inputClass} w-full`}
+              placeholder="Latitud"
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
+              required
+            />
+            <input
+              className={`${inputClass} w-full`}
+              placeholder="Longitud"
+              value={lng}
+              onChange={(e) => setLng(e.target.value)}
+              required
+            />
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <button type="submit" className={buttonClass}>
+            Crear local
+          </button>
         </form>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main style={{ maxWidth: 480, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>{nombre}</h1>
-      <p style={{ color: '#666' }}>
+    <div className="mx-auto max-w-md">
+      <h1 className="text-2xl font-bold text-slate-900">{nombre}</h1>
+      <p className="mt-1 text-sm text-ink-muted">
         Local creado en estado <strong>pendiente</strong>. Ahora agrega servicios, fotos y canchas.
       </p>
-      {mensaje && <p style={{ color: '#16a34a' }}>{mensaje}</p>}
+      {mensaje && <p className="mt-3 text-sm font-medium text-brand-dark">{mensaje}</p>}
 
-      <section style={{ marginTop: 24 }}>
-        <h2>Servicios</h2>
-        {SERVICIOS_DISPONIBLES.map((s) => (
-          <label key={s} style={{ display: 'block' }}>
-            <input type="checkbox" checked={servicios.includes(s)} onChange={() => toggleServicio(s)} />
-            {' ' + s}
-          </label>
-        ))}
-        <button type="button" onClick={guardarServicios}>
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-semibold text-slate-900">Servicios</h2>
+        <div className="mt-3 flex flex-col gap-2">
+          {SERVICIOS_DISPONIBLES.map((s) => (
+            <label key={s} className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+                checked={servicios.includes(s)}
+                onChange={() => toggleServicio(s)}
+              />
+              {s}
+            </label>
+          ))}
+        </div>
+        <button type="button" onClick={guardarServicios} className={`${buttonSecondaryClass} mt-4`}>
           Guardar servicios
         </button>
       </section>
 
-      <section style={{ marginTop: 24 }}>
-        <h2>Fotos</h2>
-        <input placeholder="URL de la foto" value={fotoUrl} onChange={(e) => setFotoUrl(e.target.value)} />
-        <button type="button" onClick={agregarFoto}>
-          Agregar foto
-        </button>
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-semibold text-slate-900">Fotos</h2>
+        <div className="mt-3 flex gap-2">
+          <input
+            className={`${inputClass} flex-1`}
+            placeholder="URL de la foto"
+            value={fotoUrl}
+            onChange={(e) => setFotoUrl(e.target.value)}
+          />
+          <button type="button" onClick={agregarFoto} className={buttonSecondaryClass}>
+            Agregar
+          </button>
+        </div>
       </section>
 
-      <section style={{ marginTop: 24 }}>
-        <h2>Canchas</h2>
-        <form onSubmit={crearCancha} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <select value={tipoDeporte} onChange={(e) => setTipoDeporte(e.target.value)}>
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-semibold text-slate-900">Canchas</h2>
+        <form onSubmit={crearCancha} className="mt-3 flex flex-col gap-3">
+          <select className={inputClass} value={tipoDeporte} onChange={(e) => setTipoDeporte(e.target.value)}>
             {DEPORTES.map((d) => (
               <option key={d} value={d}>
                 {d}
               </option>
             ))}
           </select>
-          <input
-            placeholder="Tarifa diurna"
-            value={tarifaDiurna}
-            onChange={(e) => setTarifaDiurna(e.target.value)}
-            required
-          />
-          <input
-            placeholder="Tarifa nocturna"
-            value={tarifaNocturna}
-            onChange={(e) => setTarifaNocturna(e.target.value)}
-            required
-          />
-          <button type="submit">Agregar cancha</button>
+          <div className="flex gap-3">
+            <input
+              className={`${inputClass} w-full`}
+              placeholder="Tarifa diurna"
+              value={tarifaDiurna}
+              onChange={(e) => setTarifaDiurna(e.target.value)}
+              required
+            />
+            <input
+              className={`${inputClass} w-full`}
+              placeholder="Tarifa nocturna"
+              value={tarifaNocturna}
+              onChange={(e) => setTarifaNocturna(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className={buttonClass}>
+            Agregar cancha
+          </button>
         </form>
       </section>
 
-      <button style={{ marginTop: 24 }} onClick={() => router.push('/propietario/locales')}>
+      <button onClick={() => router.push('/propietario/locales')} className={`${buttonSecondaryClass} mt-6 w-full`}>
         Terminar
       </button>
-    </main>
+    </div>
   );
 }

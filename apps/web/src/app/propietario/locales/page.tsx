@@ -19,6 +19,12 @@ const ESTADO_LABEL: Record<string, string> = {
   rechazado: 'Rechazado',
 };
 
+const ESTADO_BADGE: Record<string, string> = {
+  pendiente: 'bg-amber-100 text-amber-700',
+  aprobado: 'bg-brand/10 text-brand-dark',
+  rechazado: 'bg-red-100 text-red-700',
+};
+
 export default function MisLocalesPage() {
   const [locales, setLocales] = useState<Local[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -33,32 +39,40 @@ export default function MisLocalesPage() {
   }, []);
 
   return (
-    <main style={{ maxWidth: 640, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Mis locales</h1>
-        <Link href="/propietario/locales/nuevo">+ Nuevo local</Link>
+    <div>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-slate-900">Mis locales</h1>
+        <Link
+          href="/propietario/locales/nuevo"
+          className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white"
+        >
+          + Nuevo local
+        </Link>
       </div>
-      <p>
-        <Link href="/propietario/solicitudes">Ver solicitudes de cancelación →</Link>
-      </p>
 
-      {cargando && <p>Cargando...</p>}
-      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
+      {cargando && <p className="mt-6 text-sm text-ink-muted">Cargando...</p>}
+      {error && <p className="mt-6 text-sm text-red-600">{error}</p>}
+      {!cargando && locales.length === 0 && (
+        <p className="mt-6 text-sm text-ink-muted">Todavía no tienes locales registrados.</p>
+      )}
 
-      {!cargando && locales.length === 0 && <p>Todavía no tienes locales registrados.</p>}
-
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+      <ul className="mt-6 flex flex-col gap-3">
         {locales.map((local) => (
-          <li
-            key={local.id}
-            style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16, marginBottom: 12 }}
-          >
-            <strong>{local.nombre}</strong>
-            <div style={{ color: '#666', fontSize: 14 }}>{local.direccionTexto}</div>
-            <div style={{ fontSize: 14 }}>Estado: {ESTADO_LABEL[local.estadoAprobacion] ?? local.estadoAprobacion}</div>
+          <li key={local.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <strong className="text-slate-900">{local.nombre}</strong>
+                <div className="text-sm text-ink-muted">{local.direccionTexto}</div>
+              </div>
+              <span
+                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${ESTADO_BADGE[local.estadoAprobacion] ?? 'bg-slate-100 text-slate-700'}`}
+              >
+                {ESTADO_LABEL[local.estadoAprobacion] ?? local.estadoAprobacion}
+              </span>
+            </div>
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

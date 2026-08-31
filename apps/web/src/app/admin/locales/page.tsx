@@ -31,31 +31,35 @@ export default function AdminLocalesPage() {
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Locales pendientes de aprobación</h1>
-      <p>
-        <a href="/admin/analiticas">Ver analíticas →</a>
-      </p>
-      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
-      {locales.length === 0 && <p>No hay locales pendientes.</p>}
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+    <div>
+      <h1 className="text-2xl font-bold text-slate-900">Locales pendientes de aprobación</h1>
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+      {locales.length === 0 && <p className="mt-4 text-sm text-ink-muted">No hay locales pendientes.</p>}
+      <ul className="mt-6 flex flex-col gap-3">
         {locales.map((local) => (
-          <li
-            key={local.id}
-            style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16, marginBottom: 12 }}
-          >
-            <strong>{local.nombre}</strong>
-            <div style={{ color: '#666', fontSize: 14 }}>{local.direccionTexto}</div>
-            <div style={{ fontSize: 14 }}>
+          <li key={local.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <strong className="text-slate-900">{local.nombre}</strong>
+            <div className="text-sm text-ink-muted">{local.direccionTexto}</div>
+            <div className="text-sm text-ink-muted">
               lat: {local.lat}, lng: {local.lng}
             </div>
-            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-              <button onClick={() => resolver(local.id, 'aprobado')}>Aprobar</button>
-              <button onClick={() => resolver(local.id, 'rechazado')}>Rechazar</button>
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => resolver(local.id, 'aprobado')}
+                className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white"
+              >
+                Aprobar
+              </button>
+              <button
+                onClick={() => resolver(local.id, 'rechazado')}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-slate-300"
+              >
+                Rechazar
+              </button>
             </div>
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

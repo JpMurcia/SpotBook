@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import './global.css';
 import MapaScreen from './src/screens/MapaScreen';
 import LocalDetalleScreen from './src/screens/LocalDetalleScreen';
 import ConfirmarReservaScreen from './src/screens/ConfirmarReservaScreen';
@@ -14,7 +15,7 @@ export default function App() {
   const [ruta, setRuta] = useState<Ruta>({ nombre: 'mapa' });
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-white">
       <StatusBar style="auto" />
       {ruta.nombre === 'mapa' && (
         <MapaScreen onSeleccionarLocal={(localId) => setRuta({ nombre: 'localDetalle', localId })} />
@@ -37,7 +38,3 @@ export default function App() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-});

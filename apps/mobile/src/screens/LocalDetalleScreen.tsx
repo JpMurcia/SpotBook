@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Pressable, FlatList } from 'react-native';
+import { View, Text, ActivityIndicator, Pressable, FlatList } from 'react-native';
 import { api } from '../lib/api';
 
 interface Turno {
@@ -50,53 +50,50 @@ export default function LocalDetalleScreen({
 
   if (cargando) {
     return (
-      <View style={styles.centrado}>
-        <ActivityIndicator />
+      <View className="flex-1 items-center justify-center p-4">
+        <ActivityIndicator color="#22c55e" />
       </View>
     );
   }
 
   if (error || !local) {
     return (
-      <View style={styles.centrado}>
-        <Text>{error ?? 'Local no encontrado'}</Text>
+      <View className="flex-1 items-center justify-center p-4">
+        <Text className="text-slate-600">{error ?? 'Local no encontrado'}</Text>
         <Pressable onPress={onVolver}>
-          <Text style={styles.link}>Volver al mapa</Text>
+          <Text className="mt-3 font-medium text-brand-dark">Volver al mapa</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 p-4">
       <Pressable onPress={onVolver}>
-        <Text style={styles.link}>← Volver al mapa</Text>
+        <Text className="font-medium text-brand-dark">← Volver al mapa</Text>
       </Pressable>
-      <Text style={styles.titulo}>{local.nombre}</Text>
-      <Text>{local.direccionTexto}</Text>
-      <Text style={styles.subtitulo}>Servicios: {local.servicios.join(', ') || 'ninguno'}</Text>
-      <Text style={styles.subtitulo}>Turnos disponibles hoy ({hoy}):</Text>
+      <Text className="mt-2 text-xl font-bold text-slate-900">{local.nombre}</Text>
+      <Text className="text-slate-600">{local.direccionTexto}</Text>
+      <Text className="mt-3 font-semibold text-slate-900">
+        Servicios: <Text className="font-normal text-slate-600">{local.servicios.join(', ') || 'ninguno'}</Text>
+      </Text>
+      <Text className="mt-3 font-semibold text-slate-900">Turnos disponibles hoy ({hoy}):</Text>
       <FlatList
+        className="mt-2"
         data={turnos.filter((t) => t.estado === 'disponible')}
         keyExtractor={(t) => t.id}
         renderItem={({ item }) => (
-          <Pressable style={styles.turno} onPress={() => onSeleccionarTurno(item.id)}>
-            <Text>
+          <Pressable
+            className="mt-2 rounded-lg bg-surface-light px-4 py-3"
+            onPress={() => onSeleccionarTurno(item.id)}
+          >
+            <Text className="text-slate-900">
               {item.horaInicio} ({item.duracionMinutos} min)
             </Text>
           </Pressable>
         )}
-        ListEmptyComponent={<Text>No hay turnos disponibles hoy.</Text>}
+        ListEmptyComponent={<Text className="mt-2 text-slate-600">No hay turnos disponibles hoy.</Text>}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  centrado: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  titulo: { fontSize: 20, fontWeight: 'bold', marginTop: 8 },
-  subtitulo: { marginTop: 12, fontWeight: '600' },
-  link: { color: '#1d4ed8' },
-  turno: { padding: 12, backgroundColor: '#eef2ff', borderRadius: 8, marginTop: 8 },
-});

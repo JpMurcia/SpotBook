@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Linking } from 'react-native';
 import { api } from '../lib/api';
 import type { CrearReservaResponse } from '@spotbook/shared-types';
 
@@ -29,41 +29,35 @@ export default function ConfirmarReservaScreen({
 
   if (resultado) {
     return (
-      <View style={styles.centrado}>
-        <Text style={styles.titulo}>¡Reserva confirmada!</Text>
-        <Pressable style={styles.boton} onPress={() => Linking.openURL(resultado.whatsappLink)}>
-          <Text style={styles.botonTexto}>Contactar al local por WhatsApp</Text>
+      <View className="flex-1 items-center justify-center p-6">
+        <Text className="mb-4 text-xl font-bold text-slate-900">¡Reserva confirmada!</Text>
+        <Pressable
+          className="my-2 rounded-lg bg-brand px-6 py-3.5"
+          onPress={() => Linking.openURL(resultado.whatsappLink)}
+        >
+          <Text className="font-semibold text-surface-dark">Contactar al local por WhatsApp</Text>
         </Pressable>
         <Pressable onPress={onVolver}>
-          <Text style={styles.link}>Volver al mapa</Text>
+          <Text className="mt-3 font-medium text-brand-dark">Volver al mapa</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.centrado}>
-      <Text style={styles.titulo}>Confirmar reserva</Text>
-      {error && <Text style={styles.error}>{error}</Text>}
+    <View className="flex-1 items-center justify-center p-6">
+      <Text className="mb-4 text-xl font-bold text-slate-900">Confirmar reserva</Text>
+      {error && <Text className="mb-3 text-red-600">{error}</Text>}
       {cargando ? (
-        <ActivityIndicator />
+        <ActivityIndicator color="#22c55e" />
       ) : (
-        <Pressable style={styles.boton} onPress={confirmar}>
-          <Text style={styles.botonTexto}>Confirmar</Text>
+        <Pressable className="my-2 rounded-lg bg-brand px-6 py-3.5" onPress={confirmar}>
+          <Text className="font-semibold text-surface-dark">Confirmar</Text>
         </Pressable>
       )}
       <Pressable onPress={onVolver}>
-        <Text style={styles.link}>Cancelar</Text>
+        <Text className="mt-3 font-medium text-brand-dark">Cancelar</Text>
       </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  centrado: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  titulo: { fontSize: 20, fontWeight: 'bold', marginBottom: 16 },
-  boton: { backgroundColor: '#1d4ed8', padding: 14, borderRadius: 8, marginVertical: 8 },
-  botonTexto: { color: '#fff', fontWeight: '600' },
-  link: { color: '#1d4ed8', marginTop: 12 },
-  error: { color: '#dc2626', marginBottom: 12 },
-});

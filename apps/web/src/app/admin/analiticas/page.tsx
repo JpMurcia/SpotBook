@@ -18,28 +18,25 @@ export default function AdminAnaliticasPage() {
   }, []);
 
   return (
-    <main style={{ maxWidth: 480, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Analíticas</h1>
-      <p>
-        <a href="/admin/locales">← Locales pendientes</a>
-      </p>
-      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
+    <div>
+      <h1 className="text-2xl font-bold text-slate-900">Analíticas</h1>
+      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       {datos && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginTop: 16 }}>
+        <div className="mt-6 grid grid-cols-3 gap-4">
           <Stat label="Reservas totales" value={datos.totalReservas} />
           <Stat label="Locales activos" value={datos.localesActivos} />
           <Stat label="Locales pendientes" value={datos.localesPendientes} />
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-      <div style={{ fontSize: 28, fontWeight: 'bold' }}>{value}</div>
-      <div style={{ fontSize: 13, color: '#666' }}>{label}</div>
+    <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm">
+      <div className="text-2xl font-bold text-brand-dark">{value}</div>
+      <div className="mt-1 text-xs text-ink-muted">{label}</div>
     </div>
   );
 }
