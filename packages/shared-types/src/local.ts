@@ -39,3 +39,28 @@ export const ActualizarServiciosInput = z.object({
   servicios: z.array(TipoServicio),
 });
 export type ActualizarServiciosInput = z.infer<typeof ActualizarServiciosInput>;
+
+export const ActualizarLocalInput = z.object({
+  nombre: z.string().min(1).optional(),
+  direccionTexto: z.string().min(1).optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+});
+export type ActualizarLocalInput = z.infer<typeof ActualizarLocalInput>;
+
+export const AgregarFotoInput = z.object({
+  url: z.string().url(),
+});
+export type AgregarFotoInput = z.infer<typeof AgregarFotoInput>;
+
+export const ResolverAprobacionInput = z.object({
+  estado: z.enum(['aprobado', 'rechazado']),
+});
+export type ResolverAprobacionInput = z.infer<typeof ResolverAprobacionInput>;
+
+export const Analiticas = z.object({
+  totalReservas: z.number().int().nonnegative(),
+  localesActivos: z.number().int().nonnegative(),
+  localesPendientes: z.number().int().nonnegative(),
+});
+export type Analiticas = z.infer<typeof Analiticas>;

@@ -1,0 +1,75 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+const TOKEN_KEY = 'spotbook_access_token';
+
+export function getToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const message =
+      typeof body.message === 'string' ? body.message : (body.message?.message ?? `Error ${res.status}`);
+    throw new Error(message);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json();
+}
+
+export const api = {
+  login: (identificador: string, password: string) =>
+    request<{ accessToken: string; usuario: { rol: string; nombre: string } }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identificador, password }),
+    }),
+
+  misLocales: () =>
+    request<
+      { id: string; nombre: string; direccionTexto: string; estadoAprobacion: string; lat: number; lng: number }[]
+    >('/locales/me'),
+  crearLocal: (input: { nombre: string; direccionTexto: string; lat: number; lng: number }) =>
+    request<{ id: string }>('/locales', { method: 'POST', body: JSON.stringify(input) }),
+  actualizarServicios: (localId: string, servicios: string[]) =>
+    request(`/locales/${localId}/servicios`, { method: 'PUT', body: JSON.stringify({ servicios }) }),
+  agregarFoto: (localId: string, url: string) =>
+    request(`/locales/${localId}/fotos`, { method: 'POST', body: JSON.stringify({ url }) }),
+  crearCancha: (
+    localId: string,
+    input: { tipoDeporte: string; tarifaDiurna: number; tarifaNocturna: number },
+  ) => request(`/locales/${localId}/canchas`, { method: 'POST', body: JSON.stringify(input) }),
+
+  solicitudesCancelacion: (estado?: string) =>
+    request<
+      { id: string; reservaId: string; estado: string; motivo: string | null; createdAt: string }[]
+    >(`/solicitudes-cancelacion${estado ? `?estado=${estado}` : ''}`),
+  resolverSolicitud: (id: string, estado: 'aprobada' | 'rechazada') =>
+    request(`/solicitudes-cancelacion/${id}`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
+
+  adminLocalesPendientes: () =>
+    request<
+      { id: string; nombre: string; direccionTexto: string; lat: number; lng: number; createdAt: string }[]
+    >('/admin/locales?estado=pendiente'),
+  adminResolverAprobacion: (id: string, estado: 'aprobado' | 'rechazado') =>
+    request(`/admin/locales/${id}/aprobacion`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
+  adminAnaliticas: () =>
+    request<{ totalReservas: number; localesActivos: number; localesPendientes: number }>(
+      '/admin/analiticas',
+    ),
+};

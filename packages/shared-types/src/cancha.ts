@@ -17,6 +17,12 @@ export const CrearCanchaInput = z.object({
 });
 export type CrearCanchaInput = z.infer<typeof CrearCanchaInput>;
 
+export const ActualizarCanchaInput = z.object({
+  tarifaDiurna: z.number().nonnegative().optional(),
+  tarifaNocturna: z.number().nonnegative().optional(),
+});
+export type ActualizarCanchaInput = z.infer<typeof ActualizarCanchaInput>;
+
 export const CanchaConDistancia = Cancha.extend({
   local: z.object({
     id: z.string().uuid(),

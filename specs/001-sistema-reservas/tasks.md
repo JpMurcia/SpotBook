@@ -84,16 +84,16 @@ description: "Task list for 001-sistema-reservas"
 
 **Independent Test**: crear un local completo vía [contracts/propietario.md](contracts/propietario.md) sin que haya jugadores activos.
 
-- [ ] T031 [P] [US2] Crear `PropietarioModule` en `apps/backend/src/propietario/propietario.module.ts`
-- [ ] T032 [US2] Implementar `POST/PATCH /locales`, `GET /locales/me` (aislamiento multi-tenant, FR-011) en `apps/backend/src/propietario/locales.controller.ts`
-- [ ] T033 [US2] Implementar `POST /locales/:id/fotos` en `apps/backend/src/propietario/fotos.controller.ts`
-- [ ] T034 [US2] Implementar `PUT /locales/:id/servicios` en `apps/backend/src/propietario/servicios.controller.ts`
-- [ ] T035 [US2] Implementar `POST /locales/:id/canchas`, `PATCH /canchas/:id` en `apps/backend/src/propietario/canchas.controller.ts`
-- [ ] T036 [US2] Implementar `POST /canchas/:id/turnos/bloqueo` en `apps/backend/src/propietario/turnos.controller.ts`
-- [ ] T037 [US2] Implementar `GET/PATCH /solicitudes-cancelacion` (libera el turno al aprobar, ver data-model.md) en `apps/backend/src/propietario/solicitudes-cancelacion.controller.ts`
-- [ ] T038 [P] [US2] Panel "Mis locales" en `apps/web/src/app/propietario/locales/page.tsx`
-- [ ] T039 [P] [US2] Formulario de alta de local (fotos, servicios, tarifas) en `apps/web/src/app/propietario/locales/nuevo/page.tsx`
-- [ ] T040 [US2] Vista de solicitudes de cancelación pendientes en `apps/web/src/app/propietario/solicitudes/page.tsx`
+- [X] T031 [P] [US2] Crear `PropietarioModule` en `apps/backend/src/propietario/propietario.module.ts`
+- [X] T032 [US2] Implementar `POST/PATCH /locales`, `GET /locales/me` (aislamiento multi-tenant, FR-011) en `apps/backend/src/propietario/locales.controller.ts`
+- [X] T033 [US2] Implementar `POST /locales/:id/fotos` en `apps/backend/src/propietario/fotos.controller.ts`
+- [X] T034 [US2] Implementar `PUT /locales/:id/servicios` en `apps/backend/src/propietario/servicios.controller.ts`
+- [X] T035 [US2] Implementar `POST /locales/:id/canchas`, `PATCH /canchas/:id` en `apps/backend/src/propietario/canchas.controller.ts`
+- [X] T036 [US2] Implementar `POST /canchas/:id/turnos/bloqueo` en `apps/backend/src/propietario/turnos.controller.ts`
+- [X] T037 [US2] Implementar `GET/PATCH /solicitudes-cancelacion` (libera el turno al aprobar, ver data-model.md) en `apps/backend/src/propietario/solicitudes-cancelacion.controller.ts`
+- [X] T038 [P] [US2] Panel "Mis locales" en `apps/web/src/app/propietario/locales/page.tsx`
+- [X] T039 [P] [US2] Formulario de alta de local (fotos, servicios, tarifas) en `apps/web/src/app/propietario/locales/nuevo/page.tsx`
+- [X] T040 [US2] Vista de solicitudes de cancelación pendientes en `apps/web/src/app/propietario/solicitudes/page.tsx`
 
 **Checkpoint**: US1 y US2 funcionan de forma independiente.
 
@@ -105,11 +105,11 @@ description: "Task list for 001-sistema-reservas"
 
 **Independent Test**: crear un local pendiente (seed o vía US2) y aprobarlo/rechazarlo sin jugadores activos, ver [contracts/superadmin.md](contracts/superadmin.md).
 
-- [ ] T041 [P] [US3] Crear `SuperAdminModule` en `apps/backend/src/superadmin/superadmin.module.ts`
-- [ ] T042 [US3] Implementar `GET /admin/locales`, `PATCH /admin/locales/:id/aprobacion` en `apps/backend/src/superadmin/locales.controller.ts`
-- [ ] T043 [US3] Implementar `GET /admin/analiticas` en `apps/backend/src/superadmin/analiticas.controller.ts`
-- [ ] T044 [P] [US3] Panel de locales pendientes en `apps/web/src/app/admin/locales/page.tsx`
-- [ ] T045 [P] [US3] Panel de analíticas en `apps/web/src/app/admin/analiticas/page.tsx`
+- [X] T041 [P] [US3] Crear `SuperAdminModule` en `apps/backend/src/superadmin/superadmin.module.ts`
+- [X] T042 [US3] Implementar `GET /admin/locales`, `PATCH /admin/locales/:id/aprobacion` en `apps/backend/src/superadmin/locales.controller.ts`
+- [X] T043 [US3] Implementar `GET /admin/analiticas` en `apps/backend/src/superadmin/analiticas.controller.ts`
+- [X] T044 [P] [US3] Panel de locales pendientes en `apps/web/src/app/admin/locales/page.tsx`
+- [X] T045 [P] [US3] Panel de analíticas en `apps/web/src/app/admin/analiticas/page.tsx`
 
 **Checkpoint**: los 3 módulos funcionan de forma independiente.
 
@@ -192,4 +192,4 @@ Task: "Pantalla de detalle de local en apps/mobile/src/screens/LocalDetalleScree
 - `[P]` = archivos distintos, sin dependencias pendientes.
 - No se generaron tareas de test por historia (no solicitado en spec.md); T048 cubre hardening y T047 la validación manual.
 - Commitear tras cada tarea o grupo lógico (T001-T002 ya dejan el repo listo para eso).
-- **Estado actual**: T001-T030 completas (Setup + Foundational + US1, el MVP). T031-T050 (Propietario, SuperAdmin, Polish) pendientes — ver conversación para decidir si continuar.
+- **Estado actual**: T001-T045 completas (Setup + Foundational + US1 + US2 + US3). Solo queda Phase 6 (Polish, T046-T050): landing SEO, hardening, `/speckit-constitution`, READMEs de env vars por app.
