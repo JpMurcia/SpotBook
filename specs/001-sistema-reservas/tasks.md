@@ -193,3 +193,21 @@ Task: "Pantalla de detalle de local en apps/mobile/src/screens/LocalDetalleScree
 - No se generaron tareas de test por historia (no solicitado en spec.md); T048 cubre hardening y T047 la validación manual.
 - Commitear tras cada tarea o grupo lógico (T001-T002 ya dejan el repo listo para eso).
 - **Estado actual**: T001-T050 completas. Las 50 tareas del feature 001-sistema-reservas están implementadas y verificadas end-to-end (curl + navegador real). Constitución del proyecto ratificada en v1.0.0.
+
+## Adenda: Tests automatizados (post-T050, a pedido explícito del usuario)
+
+Research.md §8 había diferido esto ("sin tareas de test automatizado... salvo que se pidan
+explícitamente"). El usuario los pidió, así que se implementó lo siguiente:
+
+- `apps/backend/test/`: suite Jest + Supertest (`npm run test:e2e -w apps/backend`) contra
+  una base de datos de test real y aislada (`canchas_test_db`, mismo contenedor Docker) —
+  no mocks de Drizzle/PostGIS, para que las pruebas validen las mismas consultas espaciales,
+  transacciones y constraints que corren en producción (Principio III de la constitución).
+- 5 archivos, 24 tests: `auth`, `jugador` (incluye el 409 de doble reserva), `propietario`
+  (incluye aislamiento multi-tenant y el 409 de bloquear un turno ya reservado),
+  `superadmin` (incluye el 409 de re-aprobar un local), y un `throttler` dedicado que prueba
+  el límite real de `/auth/login`.
+- `DatabaseModule` ganó un `onModuleDestroy` que cierra la conexión de Postgres — sin esto,
+  Jest quedaba colgado tras terminar los tests (necesitaba `--forceExit` como parche).
+- Fuera de alcance de esta pasada: tests de `apps/web` y `apps/mobile` (no se pidieron;
+  research.md ya documenta Jest+RTL / React Native Testing Library como la elección si se piden después).
