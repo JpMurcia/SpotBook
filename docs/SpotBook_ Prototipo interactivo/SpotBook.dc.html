@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#eef1f0;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#16a34a;text-decoration:none}
+a:hover{color:#22c55e}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(15,23,42,.18);border-radius:3px}
+@keyframes sbfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#eef1f0;display:flex;flex-direction:column">
+
+  <div style="background:#0f172a;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:sticky;top:0;z-index:40;box-shadow:0 1px 0 rgba(255,255,255,.06)">
+    <div style="display:flex;align-items:center;gap:10px;margin-right:6px">
+      <div style="width:32px;height:32px;border-radius:10px;background:#22c55e;display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;line-height:1.05">
+        <span style="font-size:16px;font-weight:800;letter-spacing:-.02em">SpotBook</span>
+        <span style="font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#22c55e">Prototipo interactivo</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:12px">
+      <button style="{{ modeMobileStyle }}" onClick="{{ setMobile }}">📱 App Móvil (Jugador)</button>
+      <button style="{{ modeWebStyle }}" onClick="{{ setWeb }}">💻 Panel Web (Dueño / Admin)</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap">
+      <span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35)">Pantalla</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{ screenTabs }}" as="tab" hint-placeholder-count="4">
+          <button style="{{ tab.style }}" onClick="{{ tab.onClick }}">{{ tab.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;justify-content:center;padding:32px 22px 56px">
+
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
+        <div style="width:392px;height:812px;background:#0b1220;border-radius:52px;padding:11px;box-shadow:0 40px 80px -30px rgba(15,23,42,.55),0 0 0 1px rgba(15,23,42,.9) inset;position:relative">
+          <div style="position:absolute;left:50%;transform:translateX(-50%);top:22px;width:112px;height:28px;background:#0b1220;border-radius:16px;z-index:20"></div>
+          <div style="width:100%;height:100%;background:#fff;border-radius:42px;overflow:hidden;display:flex;flex-direction:column;position:relative">
+
+            <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:12px;font-weight:700;color:#0f172a;z-index:15;position:relative">
+              <span>9:41</span>
+              <span style="display:flex;gap:5px;align-items:center;opacity:.8">
+                <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8"></path></svg>
+                <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"></path></svg>
+                <svg width="20" height="11" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="20" height="10" rx="3"></rect><rect x="3" y="3" width="14" height="6" rx="1.5" fill="currentColor" stroke="none"></rect><path d="M23 4.5v3" stroke-linecap="round"></path></svg>
+              </span>
+            </div>
+
+            <div style="flex:1;overflow-y:auto;overflow-x:hidden;position:relative">
+
+              <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+                <div style="min-height:100%;background:#0f172a;padding:38px 28px 40px;display:flex;flex-direction:column;position:relative">
+                  <div style="position:absolute;top:-60px;right:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.35),transparent 70%)"></div>
+                  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:26px">
+                    <div style="width:76px;height:76px;border-radius:26px;background:#22c55e;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -12px rgba(34,197,94,.7)">
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                    <div style="text-align:center">
+                      <div style="font-size:32px;font-weight:800;color:#fff;letter-spacing:-.035em">SpotBook</div>
+                      <div style="font-size:12.5px;font-weight:600;color:#22c55e;letter-spacing:.05em">Tu cancha, a un toque</div>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:12px;margin-top:44px">
+                    <label style="display:flex;flex-direction:column;gap:7px">
+                      <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45)">Correo</span>
+                      <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:0 14px;height:52px">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="m3 7 9 6 9-6"></path></svg>
+                        <span style="font-size:14.5px;color:#e2e8f0;font-weight:500">jugador@correo.com</span>
+                      </div>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px">
+                      <span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45)">Contraseña</span>
+                      <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:0 14px;height:52px">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2.5"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span style="font-size:16px;color:#e2e8f0;letter-spacing:.22em">••••••••</span>
+                        <span style="margin-left:auto;font-size:11.5px;font-weight:700;color:#22c55e">Olvidé</span>
+                      </div>
+                    </label>
+                  </div>
+
+                  <button onClick="{{ goHome }}" style="margin-top:22px;height:54px;border:none;border-radius:15px;background:#22c55e;color:#052e16;font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 14px 30px -12px rgba(34,197,94,.8)" style-hover="background:#16a34a">Iniciar sesión</button>
+
+                  <div style="display:flex;align-items:center;gap:12px;margin:24px 0 18px">
+                    <div style="flex:1;height:1px;background:rgba(255,255,255,.12)"></div>
+                    <span style="font-size:11px;font-weight:600;color:rgba(255,255,255,.4)">o entra rápido con</span>
+                    <div style="flex:1;height:1px;background:rgba(255,255,255,.12)"></div>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+                    <button onClick="{{ goHome }}" style="height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e2e8f0;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" style-hover="background:rgba(255,255,255,.11)">
+                      <span style="width:19px;height:19px;border-radius:50%;background:#fff;color:#0f172a;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">G</span>Google
+                    </button>
+                    <button onClick="{{ goHome }}" style="height:50px;border-radius:14px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.12);color:#22c55e;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" style-hover="background:rgba(34,197,94,.2)">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>WhatsApp
+                    </button>
+                  </div>
+
+                  <div style="margin-top:auto;padding-top:28px;text-align:center;font-size:12px;color:rgba(255,255,255,.45);font-weight:500">¿Eres dueño de un complejo? <span style="color:#22c55e;font-weight:700">Registra tu local</span></div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+                <div style="padding-bottom:14px">
+                  <div style="padding:4px 20px 14px;display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                      <div style="font-size:12px;font-weight:600;color:#64748b">Buenas tardes, Andrés</div>
+                      <div style="display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        Florencia, Caquetá
+                      </div>
+                    </div>
+                    <div style="width:40px;height:40px;border-radius:14px;background:#0f172a;color:#22c55e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">AR</div>
+                  </div>
+
+                  <div style="padding:0 20px">
+                    <div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:#f1f5f4;border:1px solid #e2e8f0;border-radius:14px">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                      <span style="font-size:14px;color:#94a3b8;font-weight:500">Buscar cancha, barrio o complejo…</span>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:9px;padding:14px 20px;overflow-x:auto">
+                    <sc-for list="{{ sports }}" as="s" hint-placeholder-count="4">
+                      <button style="{{ s.style }}" onClick="{{ s.onClick }}">{{ s.label }}</button>
+                    </sc-for>
+                  </div>
+
+                  <div style="margin:0 20px;height:222px;border-radius:20px;overflow:hidden;position:relative;background:#e8efe9;border:1px solid #dbe4de">
+                    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(15,23,42,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.055) 1px,transparent 1px);background-size:34px 34px"></div>
+                    <div style="position:absolute;left:-10%;top:34%;width:120%;height:16px;background:#fff;transform:rotate(-7deg);opacity:.95"></div>
+                    <div style="position:absolute;left:26%;top:-10%;width:14px;height:120%;background:#fff;transform:rotate(9deg);opacity:.95"></div>
+                    <div style="position:absolute;left:-10%;bottom:16%;width:120%;height:26px;background:#cfe3ee;transform:rotate(4deg);opacity:.9"></div>
+                    <div style="position:absolute;left:12px;bottom:10px;font:600 9.5px ui-monospace,Menlo,monospace;color:#64748b;background:rgba(255,255,255,.8);padding:3px 7px;border-radius:6px">mapa · Mapbox GL</div>
+                    <sc-for list="{{ pins }}" as="p" hint-placeholder-count="4">
+                      <button style="{{ p.style }}" onClick="{{ p.onClick }}">{{ p.price }}</button>
+                    </sc-for>
+                  </div>
+
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;padding:20px 20px 10px">
+                    <span style="font-size:16px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Canchas cerca de ti</span>
+                    <span style="font-size:12px;font-weight:700;color:#16a34a">Ver todas</span>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:12px;padding:0 20px">
+                    <sc-for list="{{ venues }}" as="v" hint-placeholder-count="3">
+                      <div style="{{ v.cardStyle }}" onClick="{{ v.onClick }}">
+                        <div style="height:118px;position:relative;background:repeating-linear-gradient(135deg,#dfe7e2,#dfe7e2 8px,#e9efeb 8px,#e9efeb 16px);display:flex;align-items:center;justify-content:center">
+                          <span style="font:600 9.5px ui-monospace,Menlo,monospace;color:#7c8b83">foto · {{ v.photoLabel }}</span>
+                          <div style="position:absolute;top:10px;left:10px;background:rgba(15,23,42,.86);color:#fff;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:8px">{{ v.sport }}</div>
+                          <div style="position:absolute;top:10px;right:10px;background:#22c55e;color:#052e16;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:8px">★ {{ v.rating }}</div>
+                        </div>
+                        <div style="padding:12px 13px 13px">
+                          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+                            <span style="font-size:14.5px;font-weight:800;color:#0f172a;letter-spacing:-.02em;line-height:1.25">{{ v.name }}</span>
+                            <span style="font-size:11.5px;font-weight:700;color:#64748b;white-space:nowrap">{{ v.distance }}</span>
+                          </div>
+                          <div style="font-size:12px;color:#64748b;font-weight:500;margin-top:3px">{{ v.address }}</div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:11px">
+                            <div style="display:flex;gap:5px">
+                              <sc-for list="{{ v.amenities }}" as="a" hint-placeholder-count="3">
+                                <span style="font-size:11px;font-weight:600;color:#334155;background:#f1f5f4;border:1px solid #e2e8f0;padding:4px 8px;border-radius:8px">{{ a }}</span>
+                              </sc-for>
+                            </div>
+                            <div style="text-align:right;line-height:1.1">
+                              <div style="font-size:9.5px;font-weight:700;color:#94a3b8;letter-spacing:.06em">DESDE</div>
+                              <div style="font-size:14.5px;font-weight:800;color:#16a34a">{{ v.price }}<span style="font-size:10.5px;color:#64748b;font-weight:700">/h</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+                <div style="padding-bottom:16px">
+                  <div style="height:214px;position:relative;background:repeating-linear-gradient(135deg,#dfe7e2,#dfe7e2 10px,#e9efeb 10px,#e9efeb 20px);display:flex;align-items:center;justify-content:center">
+                    <span style="font:600 10px ui-monospace,Menlo,monospace;color:#7c8b83">galería · {{ activeVenue.photoLabel }} 1/6</span>
+                    <button onClick="{{ goHome }}" style="position:absolute;top:12px;left:14px;width:36px;height:36px;border-radius:12px;border:none;background:rgba(255,255,255,.94);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(15,23,42,.14)">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+                    </button>
+                    <div style="position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px">
+                      <span style="width:20px;height:5px;border-radius:3px;background:#22c55e"></span>
+                      <span style="width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)"></span>
+                      <span style="width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)"></span>
+                      <span style="width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)"></span>
+                    </div>
+                  </div>
+
+                  <div style="padding:16px 20px 0">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+                      <div>
+                        <div style="font-size:19px;font-weight:800;color:#0f172a;letter-spacing:-.03em;line-height:1.2">{{ activeVenue.name }}</div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:#64748b;font-weight:600;margin-top:4px">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                          {{ activeVenue.address }} · {{ activeVenue.distance }}
+                        </div>
+                      </div>
+                      <div style="background:#0f172a;color:#22c55e;font-size:12px;font-weight:800;padding:6px 10px;border-radius:10px;white-space:nowrap">★ {{ activeVenue.rating }}</div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+                      <div style="background:#f7faf8;border:1px solid #e6ece8;border-radius:12px;padding:10px 12px">
+                        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#94a3b8">SUPERFICIE</div>
+                        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:2px">Sintética · {{ activeVenue.size }}</div>
+                      </div>
+                      <div style="background:#f7faf8;border:1px solid #e6ece8;border-radius:12px;padding:10px 12px">
+                        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#94a3b8">HORARIO</div>
+                        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:2px">Lun–Dom · 6am–11pm</div>
+                      </div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+                      <sc-for list="{{ activeVenue.services }}" as="s" hint-placeholder-count="5">
+                        <span style="font-size:11.5px;font-weight:600;color:#334155;background:#f1f5f4;border:1px solid #e2e8f0;padding:5px 10px;border-radius:9px">{{ s }}</span>
+                      </sc-for>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:14px">
+                      <button style="flex:1;height:42px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px" style-hover="background:#f1f5f4">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1"></circle></svg>Instagram
+                      </button>
+                      <button style="flex:1;height:42px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px" style-hover="background:#f1f5f4">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1877f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v4H8v7h4v-7h3l1-4h-4V7.5A.5.5 0 0 1 12.5 7H15z"></path></svg>Facebook
+                      </button>
+                      <button style="width:46px;height:42px;border-radius:12px;border:1px solid #bbf7d0;background:#f0fdf4;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#dcfce7">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>
+                      </button>
+                    </div>
+
+                    <div style="height:1px;background:#eef1f0;margin:18px 0 16px"></div>
+
+                    <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Elige fecha</div>
+                    <div style="display:flex;gap:8px;overflow-x:auto;padding:11px 0 3px">
+                      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+                        <button style="{{ d.style }}" onClick="{{ d.onClick }}">
+                          <span style="font-size:10.5px;font-weight:700;letter-spacing:.06em;opacity:.7">{{ d.dow }}</span>
+                          <span style="font-size:17px;font-weight:800;letter-spacing:-.02em">{{ d.num }}</span>
+                        </button>
+                      </sc-for>
+                    </div>
+
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:18px">
+                      <span style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Horarios disponibles</span>
+                      <span style="font-size:11px;font-weight:700;color:#64748b">Turnos de {{ slotMinutes }} min</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">
+                      <sc-for list="{{ slots }}" as="t" hint-placeholder-count="8">
+                        <button style="{{ t.style }}" onClick="{{ t.onClick }}">
+                          <span style="font-size:13px;font-weight:800;letter-spacing:-.01em">{{ t.label }}</span>
+                          <span style="font-size:11px;font-weight:700;opacity:.75">{{ t.sub }}</span>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:6px 20px 20px">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <button onClick="{{ goDetail }}" style="width:36px;height:36px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+                    </button>
+                    <span style="font-size:17px;font-weight:800;color:#0f172a;letter-spacing:-.03em">Resumen de reserva</span>
+                  </div>
+
+                  <div style="margin-top:16px;border:1px solid #e6ece8;border-radius:18px;overflow:hidden">
+                    <div style="display:flex;gap:12px;padding:13px;background:#f7faf8">
+                      <div style="width:66px;height:66px;border-radius:13px;flex:none;background:repeating-linear-gradient(135deg,#dfe7e2,#dfe7e2 7px,#e9efeb 7px,#e9efeb 14px)"></div>
+                      <div style="flex:1">
+                        <div style="font-size:14.5px;font-weight:800;color:#0f172a;letter-spacing:-.02em;line-height:1.25">{{ activeVenue.name }}</div>
+                        <div style="font-size:12px;color:#64748b;font-weight:600;margin-top:3px">{{ activeVenue.courtName }}</div>
+                        <div style="font-size:12px;color:#64748b;font-weight:600">{{ activeVenue.address }}</div>
+                      </div>
+                    </div>
+                    <div style="padding:13px;display:flex;flex-direction:column;gap:11px">
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+                        <span style="font-size:13.5px;font-weight:700;color:#0f172a">{{ bookingDateLabel }}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 6.5V12l3.5 2"></path></svg>
+                        <span style="font-size:13.5px;font-weight:700;color:#0f172a">{{ bookingSlotLabel }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:14px;border:1px solid #e6ece8;border-radius:18px;padding:14px">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#94a3b8">DESGLOSE DEL VALOR</div>
+                    <div style="display:flex;flex-direction:column;gap:9px;margin-top:11px">
+                      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;color:#334155"><span>Tarifa base ({{ slotMinutes }} min)</span><span>{{ baseLabel }}</span></div>
+                      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;color:#334155"><span>Suplemento luz nocturna 💡</span><span>{{ nightLabel }}</span></div>
+                      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;color:#16a34a"><span>Servicio SpotBook</span><span>Gratis</span></div>
+                      <div style="height:1px;background:#eef1f0;margin:3px 0"></div>
+                      <div style="display:flex;justify-content:space-between;align-items:baseline">
+                        <span style="font-size:14px;font-weight:800;color:#0f172a">Total a pagar en sitio</span>
+                        <span style="font-size:21px;font-weight:800;color:#0f172a;letter-spacing:-.03em">{{ totalLabel }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:12px;display:flex;gap:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:12px">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                    <span style="font-size:12px;font-weight:600;color:#166534;line-height:1.45">El pago se coordina directo con el dueño del local por WhatsApp o en efectivo al llegar. SpotBook no cobra comisión.</span>
+                  </div>
+
+                  <button onClick="{{ openWa }}" style="margin-top:16px;width:100%;height:56px;border:none;border-radius:16px;background:#22c55e;color:#052e16;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 16px 32px -14px rgba(34,197,94,.9)" style-hover="background:#16a34a">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Confirmar y enviar por WhatsApp
+                  </button>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="flex:none;height:76px;border-top:1px solid #eef1f0;background:rgba(255,255,255,.97);display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px 12px">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+                <button style="{{ t.style }}" onClick="{{ t.onClick }}">
+                  <span style="font-size:17px;line-height:1">{{ t.icon }}</span>
+                  <span style="font-size:10.5px;font-weight:700;letter-spacing:-.01em">{{ t.label }}</span>
+                </button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ waOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;inset:0;background:rgba(15,23,42,.55);z-index:50;display:flex;align-items:flex-end;border-radius:42px;overflow:hidden">
+                <div style="width:100%;background:#fff;border-radius:26px 26px 42px 42px;padding:16px 18px 22px;animation:sbfade .22s ease-out">
+                  <div style="width:38px;height:4px;border-radius:2px;background:#e2e8f0;margin:0 auto 14px"></div>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div style="width:36px;height:36px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
+                    <div style="line-height:1.2">
+                      <div style="font-size:14px;font-weight:800;color:#0f172a">{{ activeVenue.name }}</div>
+                      <div style="font-size:11.5px;font-weight:600;color:#16a34a">en línea · {{ activeVenue.whatsapp }}</div>
+                    </div>
+                    <button onClick="{{ closeWa }}" style="margin-left:auto;width:32px;height:32px;border-radius:10px;border:none;background:#f1f5f4;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                    </button>
+                  </div>
+
+                  <div style="margin-top:14px;background:#e6ddd4;border-radius:16px;padding:14px 12px;background-image:radial-gradient(rgba(15,23,42,.05) 1px,transparent 1px);background-size:16px 16px">
+                    <div style="max-width:90%;margin-left:auto;background:#dcf8c6;border-radius:14px 14px 4px 14px;padding:11px 12px;box-shadow:0 1px 2px rgba(15,23,42,.12)">
+                      <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:6px">🟢 Nueva reserva vía SpotBook</div>
+                      <div style="font-size:12.5px;line-height:1.6;color:#1f2937;font-weight:500">
+                        <div>*Cliente:* Andrés Ramírez</div>
+                        <div>*Tel:* +57 320 555 1184</div>
+                        <div>*Local:* {{ activeVenue.name }}</div>
+                        <div>*Cancha:* {{ activeVenue.courtName }}</div>
+                        <div>*Fecha:* {{ bookingDateLabel }}</div>
+                        <div>*Hora:* {{ bookingSlotLabel }}</div>
+                        <div>*Valor:* {{ totalLabel }} (base {{ baseLabel }} + luz {{ nightLabel }})</div>
+                        <div>*Pago:* acuerdo directo / en sitio</div>
+                        <div style="margin-top:6px">¿Me confirmas la disponibilidad? 🙌</div>
+                      </div>
+                      <div style="text-align:right;font-size:10px;color:#6b7280;font-weight:600;margin-top:5px">6:12 p. m. ✓✓</div>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:9px;margin-top:14px">
+                    <button onClick="{{ closeWa }}" style="flex:1;height:48px;border-radius:14px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer" style-hover="background:#f1f5f4">Editar</button>
+                    <button onClick="{{ closeWa }}" style="flex:2;height:48px;border-radius:14px;border:none;background:#22c55e;color:#052e16;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer" style-hover="background:#16a34a">Abrir WhatsApp y enviar</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="font-size:11.5px;font-weight:600;color:#94a3b8">iPhone 14 · 390 × 844 · toca pines, días, horarios y pestañas</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ false }}">
+      <div style="width:100%;max-width:1320px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -40px rgba(15,23,42,.45);border:1px solid #e2e8f0;display:flex;min-height:760px;position:relative">
+
+        <div style="width:246px;flex:none;background:#0f172a;padding:22px 16px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:10px;padding:0 6px 22px">
+            <div style="width:34px;height:34px;border-radius:11px;background:#22c55e;display:flex;align-items:center;justify-content:center">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div style="line-height:1.1">
+              <div style="font-size:16px;font-weight:800;color:#fff;letter-spacing:-.02em">SpotBook</div>
+              <div style="font-size:10px;font-weight:700;color:#22c55e;letter-spacing:.1em">PANEL PROPIETARIO</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
+              <button style="{{ n.style }}" onClick="{{ n.onClick }}"><span style="font-size:15px;width:20px;text-align:center">{{ n.icon }}</span>{{ n.label }}</button>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:13px">
+            <div style="font-size:11px;font-weight:700;color:#22c55e;letter-spacing:.08em">PLAN GRATUITO</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.65);font-weight:500;line-height:1.45;margin-top:5px">Reservas ilimitadas, pago coordinado directo con el cliente.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:0 4px">
+            <div style="width:34px;height:34px;border-radius:11px;background:#22c55e;color:#052e16;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">CE</div>
+            <div style="line-height:1.2">
+              <div style="font-size:12.5px;font-weight:700;color:#fff">Carlos Estrada</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.45);font-weight:600">Dueño · El Campín</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1;background:#f7f9f8;min-width:0;display:flex;flex-direction:column">
+          <div style="background:#fff;border-bottom:1px solid #e9eeeb;padding:18px 28px;display:flex;align-items:center;gap:16px">
+            <div>
+              <div style="font-size:19px;font-weight:800;color:#0f172a;letter-spacing:-.03em">{{ webTitle }}</div>
+              <div style="font-size:12.5px;color:#64748b;font-weight:600;margin-top:2px">{{ webSubtitle }}</div>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+              <div style="display:flex;align-items:center;gap:9px;height:40px;padding:0 13px;background:#f1f5f4;border:1px solid #e2e8f0;border-radius:11px;min-width:230px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                <span style="font-size:13px;color:#94a3b8;font-weight:500">Buscar reserva o cliente…</span>
+              </div>
+              <button onClick="{{ openBlock }}" style="height:40px;padding:0 15px;border-radius:11px;border:none;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px" style-hover="background:#1e293b">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg>Bloquear horario
+              </button>
+            </div>
+          </div>
+
+          <div style="flex:1;padding:24px 28px 34px;overflow:auto">
+
+            <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+              <div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+                  <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="4">
+                    <div style="background:#fff;border:1px solid #e9eeeb;border-radius:16px;padding:16px 17px">
+                      <div style="display:flex;align-items:center;justify-content:space-between">
+                        <span style="font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#94a3b8;text-transform:uppercase">{{ m.label }}</span>
+                        <span style="font-size:15px">{{ m.icon }}</span>
+                      </div>
+                      <div style="font-size:29px;font-weight:800;color:#0f172a;letter-spacing:-.04em;margin-top:9px;line-height:1">{{ m.value }}</div>
+                      <div style="font-size:12px;font-weight:700;color:#16a34a;margin-top:6px">{{ m.delta }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="background:#fff;border:1px solid #e9eeeb;border-radius:18px;margin-top:18px;overflow:hidden">
+                  <div style="padding:16px 18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #f1f5f4;flex-wrap:wrap">
+                    <span style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Agenda · Jueves 3 de septiembre</span>
+                    <div style="display:flex;gap:14px;margin-left:auto;align-items:center">
+                      <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#64748b"><span style="width:11px;height:11px;border-radius:4px;background:#dcfce7;border:1px solid #86efac"></span>Libre</span>
+                      <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#64748b"><span style="width:11px;height:11px;border-radius:4px;background:#22c55e"></span>Reservado</span>
+                      <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#64748b"><span style="width:11px;height:11px;border-radius:4px;background:#334155"></span>Bloqueado</span>
+                    </div>
+                  </div>
+                  <div style="padding:14px 18px 20px">
+                    <div style="display:grid;grid-template-columns:62px repeat(3,1fr);gap:8px;margin-bottom:8px">
+                      <span></span>
+                      <sc-for list="{{ courtCols }}" as="c" hint-placeholder-count="3">
+                        <span style="font-size:12px;font-weight:800;color:#0f172a;text-align:center">{{ c }}</span>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <sc-for list="{{ agendaRows }}" as="row" hint-placeholder-count="8">
+                        <div style="display:grid;grid-template-columns:62px repeat(3,1fr);gap:8px;align-items:stretch">
+                          <span style="font-size:11.5px;font-weight:700;color:#94a3b8;display:flex;align-items:center">{{ row.hour }}</span>
+                          <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="3">
+                            <button style="{{ cell.style }}" onClick="{{ cell.onClick }}">
+                              <span style="font-size:12px;font-weight:800;letter-spacing:-.01em">{{ cell.title }}</span>
+                              <span style="font-size:10.5px;font-weight:700;opacity:.8">{{ cell.sub }}</span>
+                            </button>
+                          </sc-for>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isVenueAdmin }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;align-items:start">
+                <div style="background:#fff;border:1px solid #e9eeeb;border-radius:18px;padding:20px">
+                  <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Perfil del negocio</div>
+                  <div style="font-size:12.5px;color:#64748b;font-weight:600;margin-top:3px">Esta información se muestra a los jugadores en la app.</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px">
+                    <sc-for list="{{ formFields }}" as="f" hint-placeholder-count="6">
+                      <label style="{{ f.wrapStyle }}">
+                        <span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#94a3b8;text-transform:uppercase">{{ f.label }}</span>
+                        <span style="display:flex;align-items:center;height:44px;padding:0 13px;background:#f7f9f8;border:1px solid #e2e8f0;border-radius:11px;font-size:13.5px;font-weight:600;color:#0f172a">{{ f.value }}</span>
+                      </label>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:16px">
+                    <span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#94a3b8;text-transform:uppercase">Ubicación GPS</span>
+                    <div style="margin-top:8px;height:160px;border-radius:14px;border:1px solid #e2e8f0;position:relative;overflow:hidden;background:#e8efe9">
+                      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(15,23,42,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.055) 1px,transparent 1px);background-size:30px 30px"></div>
+                      <div style="position:absolute;left:-10%;top:44%;width:120%;height:14px;background:#fff;transform:rotate(-5deg)"></div>
+                      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="#22c55e" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3" fill="#0f172a" stroke="none"></circle></svg>
+                        <span style="font:600 10px ui-monospace,Menlo,monospace;color:#0f172a;background:rgba(255,255,255,.9);padding:2px 6px;border-radius:6px">1.6144, -75.6062</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:10px;margin-top:18px">
+                    <button style="height:44px;padding:0 20px;border-radius:12px;border:none;background:#22c55e;color:#052e16;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer" style-hover="background:#16a34a">Guardar cambios</button>
+                    <button style="height:44px;padding:0 18px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer" style-hover="background:#f1f5f4">Vista previa pública</button>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:18px">
+                  <div style="background:#fff;border:1px solid #e9eeeb;border-radius:18px;padding:20px">
+                    <div style="display:flex;align-items:center;gap:12px">
+                      <div>
+                        <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Canchas registradas</div>
+                        <div style="font-size:12.5px;color:#64748b;font-weight:600;margin-top:3px">Tarifas diurna y nocturna por hora</div>
+                      </div>
+                      <button style="margin-left:auto;height:38px;padding:0 14px;border-radius:11px;border:none;background:#0f172a;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px" style-hover="background:#1e293b">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg>Agregar
+                      </button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+                      <sc-for list="{{ courts }}" as="c" hint-placeholder-count="3">
+                        <div style="border:1px solid #e9eeeb;border-radius:14px;padding:13px">
+                          <div style="display:flex;align-items:center;gap:10px">
+                            <span style="font-size:13.5px;font-weight:800;color:#0f172a">{{ c.name }}</span>
+                            <span style="font-size:10.5px;font-weight:700;color:#166534;background:#dcfce7;padding:3px 8px;border-radius:7px">{{ c.sport }}</span>
+                            <span style="margin-left:auto;font-size:12px;font-weight:700;color:#64748b">{{ c.surface }}</span>
+                          </div>
+                          <div style="display:flex;gap:9px;margin-top:10px">
+                            <div style="flex:1;background:#f7f9f8;border:1px solid #eef1f0;border-radius:10px;padding:8px 10px">
+                              <div style="font-size:10px;font-weight:800;letter-spacing:.06em;color:#94a3b8">DIURNA ☀️</div>
+                              <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px">{{ c.day }}</div>
+                            </div>
+                            <div style="flex:1;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px">
+                              <div style="font-size:10px;font-weight:800;letter-spacing:.06em;color:#16a34a">NOCTURNA 💡</div>
+                              <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px">{{ c.night }}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+
+                  <div style="background:#fff;border:1px solid #e9eeeb;border-radius:18px;padding:20px">
+                    <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Amenidades del complejo</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+                      <sc-for list="{{ amenityToggles }}" as="a" hint-placeholder-count="6">
+                        <button style="{{ a.style }}" onClick="{{ a.onClick }}">{{ a.label }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isPromo }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start">
+                <div style="background:#0f172a;border-radius:20px;padding:26px;color:#fff;position:relative;overflow:hidden">
+                  <div style="position:absolute;top:-70px;right:-50px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.32),transparent 70%)"></div>
+                  <div style="position:relative">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#22c55e">ENLACE DE PROMOCIÓN</div>
+                    <div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:8px;line-height:1.25">Comparte tu local y recibe reservas sin intermediarios</div>
+                    <div style="font-size:13px;color:rgba(255,255,255,.6);font-weight:500;margin-top:8px;line-height:1.5;max-width:440px">Pega este enlace en tu bio de Instagram, estados de WhatsApp o publicaciones de Facebook. Abre directo en tu perfil con horarios en vivo.</div>
+
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:0 8px 0 15px;height:56px">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>
+                      <span style="font:700 14px ui-monospace,Menlo,monospace;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">spotbook.app/local/canchas-el-campin</span>
+                      <button onClick="{{ copyLink }}" style="{{ copyBtnStyle }}">{{ copyLabel }}</button>
+                    </div>
+
+                    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+                      <button style="height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.14);color:#22c55e;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:rgba(34,197,94,.24)">Compartir por WhatsApp</button>
+                      <button style="height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e2e8f0;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:rgba(255,255,255,.11)">Publicar en Instagram</button>
+                      <button style="height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e2e8f0;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:rgba(255,255,255,.11)">Personalizar URL</button>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px">
+                      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.45)">VISITAS 30 DÍAS</div>
+                        <div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:5px">1.284</div>
+                      </div>
+                      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.45)">RESERVAS DEL LINK</div>
+                        <div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:5px">96</div>
+                      </div>
+                      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px">
+                        <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.45)">CONVERSIÓN</div>
+                        <div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:5px">7,5%</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background:#fff;border:1px solid #e9eeeb;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center">
+                  <div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Código QR del local</div>
+                  <div style="font-size:12.5px;color:#64748b;font-weight:600;margin-top:4px;max-width:280px">Imprímelo en la entrada, en las vallas o en tus volantes.</div>
+                  <div style="width:216px;height:216px;margin-top:18px;border:1px solid #e2e8f0;border-radius:16px;padding:14px;position:relative;background:#fff">
+                    <div style="position:absolute;inset:14px;background-image:repeating-linear-gradient(90deg,#0f172a 0 7px,transparent 7px 14px),repeating-linear-gradient(0deg,#0f172a 0 7px,transparent 7px 14px);background-blend-mode:multiply;opacity:.85;border-radius:4px"></div>
+                    <div style="position:absolute;left:22px;top:22px;width:46px;height:46px;border:8px solid #0f172a;background:#fff"></div>
+                    <div style="position:absolute;right:22px;top:22px;width:46px;height:46px;border:8px solid #0f172a;background:#fff"></div>
+                    <div style="position:absolute;left:22px;bottom:22px;width:46px;height:46px;border:8px solid #0f172a;background:#fff"></div>
+                    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:16px;background:#22c55e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 7px #fff">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                  </div>
+                  <div style="font:600 10px ui-monospace,Menlo,monospace;color:#94a3b8;margin-top:10px">qr generado · placeholder</div>
+                  <div style="display:flex;gap:9px;margin-top:16px;width:100%">
+                    <button style="flex:1;height:44px;border-radius:12px;border:none;background:#0f172a;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#1e293b">Descargar PNG</button>
+                    <button style="flex:1;height:44px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#f1f5f4">Descargar SVG</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{ blockOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:60">
+            <div style="width:430px;background:#fff;border-radius:20px;padding:24px;animation:sbfade .2s ease-out;box-shadow:0 30px 70px -25px rgba(15,23,42,.6)">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                <div>
+                  <div style="font-size:17px;font-weight:800;color:#0f172a;letter-spacing:-.02em">Bloquear horario manualmente</div>
+                  <div style="font-size:12.5px;color:#64748b;font-weight:600;margin-top:3px">{{ blockContext }}</div>
+                </div>
+                <button onClick="{{ closeBlock }}" style="margin-left:auto;width:32px;height:32px;border-radius:10px;border:none;background:#f1f5f4;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">
+                <sc-for list="{{ blockReasons }}" as="r" hint-placeholder-count="3">
+                  <button style="{{ r.style }}" onClick="{{ r.onClick }}">
+                    <span style="font-size:16px">{{ r.icon }}</span>
+                    <span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">
+                      <span style="font-size:13.5px;font-weight:800">{{ r.label }}</span>
+                      <span style="font-size:11.5px;font-weight:600;opacity:.72">{{ r.sub }}</span>
+                    </span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:20px">
+                <button onClick="{{ closeBlock }}" style="flex:1;height:46px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#334155;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer" style-hover="background:#f1f5f4">Cancelar</button>
+                <button onClick="{{ confirmBlock }}" style="flex:1.4;height:46px;border-radius:12px;border:none;background:#0f172a;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer" style-hover="background:#1e293b">Bloquear turno</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;mobile&quot;,&quot;web&quot;],&quot;default&quot;:&quot;mobile&quot;,&quot;tsType&quot;:&quot;'mobile' | 'web'&quot;,&quot;section&quot;:&quot;Prototipo&quot;},&quot;slotDuration&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;60&quot;,&quot;90&quot;],&quot;default&quot;:&quot;60&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Reglas de negocio&quot;},&quot;nightSurcharge&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:15000,&quot;min&quot;:0,&quot;max&quot;:40000,&quot;step&quot;:5000,&quot;unit&quot;:&quot;COP&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Reglas de negocio&quot;}}">
+class Component extends DCLogic {
+  state = {
+    mode: null,
+    mScreen: 'home',
+    wScreen: 'dashboard',
+    sport: 'Fútbol 5',
+    venue: 0,
+    day: 3,
+    slot: '06:00 PM',
+    wa: false,
+    block: false,
+    blockCell: null,
+    blockReason: 'Mantenimiento',
+    blocked: {},
+    copied: false,
+    amenities: { 'Luz 💡': 1, 'Parqueadero 🅿️': 1, 'Cafetería ☕': 1, 'Vestidores 🚿': 1, 'Wi-Fi 📶': 0, 'Graderías 🪑': 1 }
+  };
+
+  get mode() { return this.state.mode || this.props.defaultMode || 'mobile'; }
+  get minutes() { return Number(this.props.slotDuration || 60); }
+  get surcharge() { return Number(this.props.nightSurcharge != null ? this.props.nightSurcharge : 15000); }
+
+  money(n) { return '$' + n.toLocaleString('es-CO'); }
+  set(p) { this.setState(p); }
+
+  chip(active, extra) {
+    const base = { fontFamily: 'inherit', cursor: 'pointer', border: '1px solid ' + (active ? '#0f172a' : '#e2e8f0'), background: active ? '#0f172a' : '#fff', color: active ? '#fff' : '#334155', fontWeight: 700, whiteSpace: 'nowrap' };
+    return Object.assign(base, extra);
+  }
+
+  venuesData() {
+    return [
+      { name: 'Complejo El Campín Sintético', address: 'Cra. 11 #14-38, Centro', distance: '1,2 km', price: '$45.000', base: 45000, rating: '4.8', sport: 'Fútbol 5 · 8', size: '38 × 20 m', courtName: 'Cancha Sintética #2', whatsapp: '+57 310 842 5510', photoLabel: 'cancha principal', amenities: ['💡', '🅿️', '☕'], services: ['Luz nocturna 💡', 'Parqueadero 🅿️', 'Cafetería ☕', 'Vestidores 🚿', 'Graderías 🪑'], top: '30%', left: '32%' },
+      { name: 'Cancha La Macarena', address: 'Cl. 20 #6-12, La Macarena', distance: '2,4 km', price: '$38.000', base: 38000, rating: '4.6', sport: 'Fútbol 5', size: '32 × 18 m', courtName: 'Cancha Sintética #1', whatsapp: '+57 313 220 8894', photoLabel: 'cancha techada', amenities: ['💡', '🅿️'], services: ['Luz nocturna 💡', 'Parqueadero 🅿️', 'Vestidores 🚿'], top: '58%', left: '61%' },
+      { name: 'Arena Voleibol Ciudad Jardín', address: 'Cl. 8 #22-40, Ciudad Jardín', distance: '3,1 km', price: '$30.000', base: 30000, rating: '4.7', sport: 'Voleibol', size: '18 × 9 m · arena', courtName: 'Arena #1', whatsapp: '+57 321 774 1180', photoLabel: 'arena de voleibol', amenities: ['💡', '☕'], services: ['Luz nocturna 💡', 'Cafetería ☕', 'Duchas 🚿'], top: '18%', left: '70%' },
+      { name: 'Padel Club Malvinas', address: 'Av. Circunvalar #31-05', distance: '4,0 km', price: '$55.000', base: 55000, rating: '4.9', sport: 'Padel', size: '20 × 10 m', courtName: 'Pista de Padel A', whatsapp: '+57 318 905 3321', photoLabel: 'pista de padel', amenities: ['💡', '🅿️', '☕'], services: ['Luz nocturna 💡', 'Parqueadero 🅿️', 'Cafetería ☕', 'Wi-Fi 📶'], top: '72%', left: '20%' }
+    ];
+  }
+
+  renderVals() {
+    const s = this.state, mode = this.mode, isMobile = mode === 'mobile';
+    const venues = this.venuesData();
+    const av = venues[s.venue];
+    const mins = this.minutes;
+
+    const modeBtn = (on) => ({ fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, padding: '9px 15px', borderRadius: '9px', border: 'none', cursor: 'pointer', background: on ? '#22c55e' : 'transparent', color: on ? '#052e16' : 'rgba(255,255,255,.6)' });
+
+    const mTabs = [['login', 'Login'], ['home', 'Explorar'], ['detail', 'Detalle'], ['checkout', 'Checkout']];
+    const wTabs = [['dashboard', 'Dashboard'], ['venue', 'Gestión del local'], ['promo', 'Enlace y QR']];
+    const screenTabs = (isMobile ? mTabs : wTabs).map(([id, label]) => {
+      const on = isMobile ? s.mScreen === id : s.wScreen === id;
+      return { label, onClick: () => this.set(isMobile ? { mScreen: id } : { wScreen: id }), style: { fontFamily: 'inherit', fontSize: '12px', fontWeight: 700, padding: '7px 12px', borderRadius: '9px', cursor: 'pointer', border: '1px solid ' + (on ? '#22c55e' : 'rgba(255,255,255,.14)'), background: on ? 'rgba(34,197,94,.16)' : 'transparent', color: on ? '#22c55e' : 'rgba(255,255,255,.62)' } };
+    });
+
+    const sports = ['Fútbol 5', 'Fútbol 8', 'Voleibol', 'Padel'].map(label => ({
+      label, onClick: () => this.set({ sport: label }),
+      style: this.chip(s.sport === label, { fontSize: '13px', padding: '9px 15px', borderRadius: '11px' })
+    }));
+
+    const pins = venues.map((v, i) => ({
+      price: v.price.replace('.000', 'k'),
+      onClick: () => this.set({ venue: i }),
+      style: { position: 'absolute', top: v.top, left: v.left, transform: 'translate(-50%,-50%)', fontFamily: 'inherit', fontSize: '11.5px', fontWeight: 800, padding: '6px 10px', borderRadius: '11px', cursor: 'pointer', border: '2px solid #fff', background: s.venue === i ? '#22c55e' : '#0f172a', color: s.venue === i ? '#052e16' : '#fff', boxShadow: s.venue === i ? '0 8px 20px -6px rgba(34,197,94,.9)' : '0 4px 10px rgba(15,23,42,.28)', zIndex: s.venue === i ? 5 : 2 }
+    }));
+
+    const venueCards = venues.map((v, i) => Object.assign({}, v, {
+      onClick: () => this.set({ venue: i, mScreen: 'detail' }),
+      cardStyle: { border: '1px solid ' + (s.venue === i ? '#22c55e' : '#e9eeeb'), borderRadius: '18px', overflow: 'hidden', cursor: 'pointer', background: '#fff', boxShadow: s.venue === i ? '0 12px 28px -18px rgba(34,197,94,.9)' : '0 1px 2px rgba(15,23,42,.04)' }
+    }));
+
+    const dows = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+    const nums = [31, 1, 2, 3, 4, 5, 6];
+    const days = dows.map((dow, i) => {
+      const on = s.day === i;
+      return { dow, num: nums[i], onClick: () => this.set({ day: i }), style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', minWidth: '54px', padding: '10px 0', borderRadius: '14px', cursor: 'pointer', fontFamily: 'inherit', border: '1px solid ' + (on ? '#0f172a' : '#e9eeeb'), background: on ? '#0f172a' : '#fff', color: on ? '#fff' : '#334155' } };
+    });
+
+    const slotDefs = [['06:00 AM', 'día', 1], ['07:00 AM', 'día', 1], ['09:00 AM', 'día', 0], ['11:00 AM', 'día', 1], ['02:00 PM', 'día', 1], ['04:00 PM', 'día', 0], ['06:00 PM', 'noche', 1], ['07:00 PM', 'noche', 1], ['08:00 PM', 'noche', 0], ['09:00 PM', 'noche', 1]];
+    const slots = slotDefs.map(([label, kind, free]) => {
+      const on = s.slot === label;
+      const price = kind === 'noche' ? av.base + this.surcharge : av.base;
+      const bg = !free ? '#f7f9f8' : on ? '#0f172a' : '#fff';
+      return {
+        label: label + ' · ' + mins + 'm',
+        sub: free ? (kind === 'noche' ? '💡 ' + this.money(price) : this.money(price)) : 'Ocupado',
+        onClick: free ? () => this.set({ slot: label, mScreen: 'checkout' }) : () => {},
+        style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3px', padding: '11px 12px', borderRadius: '13px', fontFamily: 'inherit', textAlign: 'left', cursor: free ? 'pointer' : 'not-allowed', border: '1px solid ' + (on && free ? '#0f172a' : free && kind === 'noche' ? '#bbf7d0' : '#e9eeeb'), background: bg, color: !free ? '#94a3b8' : on ? '#fff' : '#0f172a', textDecoration: free ? 'none' : 'line-through' }
+      };
+    });
+
+    const isNight = s.slot.indexOf('PM') > -1 && parseInt(s.slot, 10) >= 6 && parseInt(s.slot, 10) < 12;
+    const night = isNight ? this.surcharge : 0;
+
+    const tabDefs = [['🏠', 'Inicio', 'home'], ['🔍', 'Buscar', 'detail'], ['📅', 'Reservas', 'checkout'], ['👤', 'Perfil', 'login']];
+    const tabs = tabDefs.map(([icon, label, target]) => {
+      const on = s.mScreen === target;
+      return { icon, label, onClick: () => this.set({ mScreen: target }), style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', color: on ? '#16a34a' : '#94a3b8' } };
+    });
+
+    const navDefs = [['📊', 'Dashboard', 'dashboard'], ['🏟️', 'Gestión del local', 'venue'], ['🔗', 'Enlace y QR', 'promo'], ['💬', 'Reservas WhatsApp', 'dashboard'], ['⚙️', 'Configuración', 'venue']];
+    const navItems = navDefs.map(([icon, label, target], i) => {
+      const on = s.wScreen === target && i < 3;
+      return { icon, label, onClick: () => this.set({ wScreen: target }), style: { display: 'flex', alignItems: 'center', gap: '10px', height: '42px', padding: '0 12px', borderRadius: '11px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 700, textAlign: 'left', background: on ? 'rgba(34,197,94,.15)' : 'transparent', color: on ? '#22c55e' : 'rgba(255,255,255,.6)' } };
+    });
+
+    const metrics = [
+      { label: 'Reservas hoy', value: '14', delta: '+3 vs. ayer', icon: '📅' },
+      { label: 'Canchas ocupadas', value: '3/4', delta: '75% de ocupación', icon: '🏟️' },
+      { label: 'Ingresos estimados', value: '$720k', delta: '+18% esta semana', icon: '💵' },
+      { label: 'Vía WhatsApp', value: '11', delta: '79% del total', icon: '💬' }
+    ];
+
+    const courtCols = ['Sintética #1', 'Sintética #2', 'Voleibol arena'];
+    const hours = ['02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM'];
+    const booked = { '05:00 PM|0': 'Juan Molina', '06:00 PM|0': 'Liga Interbarrios', '07:00 PM|1': 'Andrés Ramírez', '08:00 PM|1': 'Equipo Los Andes', '03:00 PM|2': 'Colegio San José', '09:00 PM|0': 'Torneo Nocturno' };
+    const preBlocked = { '04:00 PM|1': 'Mantenimiento' };
+    const agendaRows = hours.map(hour => ({
+      hour,
+      cells: courtCols.map((c, ci) => {
+        const key = hour + '|' + ci;
+        const who = booked[key];
+        const blk = s.blocked[key] || preBlocked[key];
+        const night = hour.indexOf('PM') > -1 && parseInt(hour, 10) >= 6;
+        let style, title, sub, onClick = () => {};
+        if (who) {
+          style = { background: '#22c55e', border: '1px solid #16a34a', color: '#052e16' };
+          title = who; sub = night ? 'Tarifa noche 💡' : 'Tarifa día';
+        } else if (blk) {
+          style = { background: '#334155', border: '1px solid #334155', color: '#e2e8f0' };
+          title = blk; sub = 'Bloqueado';
+        } else {
+          style = { background: '#dcfce7', border: '1px dashed #86efac', color: '#166534' };
+          title = 'Libre'; sub = night ? this.money(60000) : this.money(45000);
+          onClick = () => this.set({ block: true, blockCell: key });
+        }
+        return { title, sub, onClick, style: Object.assign({ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '2px', height: '52px', padding: '0 12px', borderRadius: '11px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }, style) };
+      })
+    }));
+
+    const wide = { display: 'flex', flexDirection: 'column', gap: '6px', gridColumn: 'span 2' };
+    const narrow = { display: 'flex', flexDirection: 'column', gap: '6px' };
+    const formFields = [
+      { label: 'Nombre del complejo', value: 'Complejo El Campín Sintético', wrapStyle: wide },
+      { label: 'Dirección', value: 'Cra. 11 #14-38, Centro', wrapStyle: narrow },
+      { label: 'Ciudad', value: 'Florencia, Caquetá', wrapStyle: narrow },
+      { label: 'WhatsApp directo', value: '+57 310 842 5510', wrapStyle: narrow },
+      { label: 'Correo de contacto', value: 'reservas@elcampin.co', wrapStyle: narrow },
+      { label: 'Instagram', value: '@campin.florencia', wrapStyle: narrow },
+      { label: 'Facebook', value: '/canchaselcampin', wrapStyle: narrow }
+    ];
+
+    const courts = [
+      { name: 'Cancha Sintética #1', sport: 'Fútbol 5', surface: 'Sintética · 32×18 m', day: this.money(45000), night: this.money(60000) },
+      { name: 'Cancha Sintética #2', sport: 'Fútbol 8', surface: 'Sintética · 50×30 m', day: this.money(70000), night: this.money(90000) },
+      { name: 'Arena Voleibol', sport: 'Voleibol', surface: 'Arena · 18×9 m', day: this.money(30000), night: this.money(40000) }
+    ];
+
+    const amenityToggles = Object.keys(s.amenities).map(label => {
+      const on = !!s.amenities[label];
+      return { label, onClick: () => this.setState(st => ({ amenities: Object.assign({}, st.amenities, { [label]: on ? 0 : 1 }) })), style: { fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 700, padding: '9px 13px', borderRadius: '11px', cursor: 'pointer', border: '1px solid ' + (on ? '#22c55e' : '#e2e8f0'), background: on ? '#f0fdf4' : '#fff', color: on ? '#166534' : '#94a3b8' } };
+    });
+
+    const blockReasons = [['🔧', 'Mantenimiento', 'Riego, corte de grama o reparación'], ['📞', 'Reserva telefónica', 'Cliente que llamó al local'], ['🏆', 'Torneo interno', 'Evento propio del complejo']].map(([icon, label, sub]) => {
+      const on = s.blockReason === label;
+      return { icon, label, sub, onClick: () => this.set({ blockReason: label }), style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '13px', borderRadius: '13px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', border: '1px solid ' + (on ? '#0f172a' : '#e9eeeb'), background: on ? '#0f172a' : '#fff', color: on ? '#fff' : '#334155' } };
+    });
+
+    const bc = s.blockCell ? s.blockCell.split('|') : null;
+
+    const titles = { dashboard: ['Dashboard y agenda', 'Resumen operativo de hoy · Complejo El Campín'], venue: ['Gestión del local y canchas', 'Perfil público, canchas, tarifas y amenidades'], promo: ['Enlace de promoción', 'Comparte tu local en redes y WhatsApp'] };
+    const t = titles[s.wScreen] || titles.dashboard;
+
+    return {
+      isMobile, isWeb: !isMobile,
+      setMobile: () => this.set({ mode: 'mobile' }), setWeb: () => this.set({ mode: 'web' }),
+      modeMobileStyle: modeBtn(isMobile), modeWebStyle: modeBtn(!isMobile),
+      screenTabs,
+      isLogin: s.mScreen === 'login', isHome: s.mScreen === 'home', isDetail: s.mScreen === 'detail', isCheckout: s.mScreen === 'checkout',
+      goHome: () => this.set({ mScreen: 'home' }), goDetail: () => this.set({ mScreen: 'detail' }),
+      sports, pins, venues: venueCards, days, slots, tabs,
+      activeVenue: av,
+      slotMinutes: mins,
+      bookingDateLabel: dows[s.day] + ' ' + nums[s.day] + ' de septiembre, 2026',
+      bookingSlotLabel: s.slot + ' – ' + (parseInt(s.slot, 10) + 1) + ':00 ' + s.slot.slice(-2) + ' (' + mins + ' min)',
+      baseLabel: this.money(av.base),
+      nightLabel: night ? this.money(night) : 'No aplica',
+      totalLabel: this.money(av.base + night),
+      waOpen: s.wa, openWa: () => this.set({ wa: true }), closeWa: () => this.set({ wa: false }),
+      isDash: s.wScreen === 'dashboard', isVenueAdmin: s.wScreen === 'venue', isPromo: s.wScreen === 'promo',
+      webTitle: t[0], webSubtitle: t[1],
+      navItems, metrics, courtCols, agendaRows, formFields, courts, amenityToggles, blockReasons,
+      blockOpen: s.block,
+      blockContext: bc ? courtCols[Number(bc[1])] + ' · ' + bc[0] + ' · jueves 3 de septiembre' : 'Selecciona el turno en la agenda',
+      openBlock: () => this.set({ block: true, blockCell: s.blockCell || '04:00 PM|2' }),
+      closeBlock: () => this.set({ block: false }),
+      confirmBlock: () => this.setState(st => ({ block: false, blocked: st.blockCell ? Object.assign({}, st.blocked, { [st.blockCell]: st.blockReason }) : st.blocked })),
+      copyLabel: s.copied ? '¡Copiado!' : 'Copiar',
+      copyLink: () => { this.set({ copied: true }); setTimeout(() => this.set({ copied: false }), 1600); },
+      copyBtnStyle: { marginLeft: 'auto', height: '40px', padding: '0 16px', borderRadius: '10px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '13px', fontWeight: 800, background: s.copied ? '#16a34a' : '#22c55e', color: '#052e16', whiteSpace: 'nowrap' }
+    };
+  }
+}
+</script>
+</body>
+</html>
