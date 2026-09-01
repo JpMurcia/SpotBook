@@ -15,6 +15,13 @@
       "when": 1788133911199,
       "tag": "0001_remarkable_tenebrous",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788225462137,
+      "tag": "0002_dashing_mindworm",
+      "breakpoints": true
     }
   ]
 }

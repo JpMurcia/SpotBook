@@ -16,13 +16,17 @@ import type {
 } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
 import { buildWhatsappLink } from '../common/whatsapp-link.util';
+import { WhatsappNotificacionesService } from '../common/whatsapp/whatsapp-notificaciones.service';
 
 @Injectable()
 export class ReservasService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly whatsappNotificaciones: WhatsappNotificacionesService,
+  ) {}
 
   async crear(jugadorId: string, input: CrearReservaInput): Promise<CrearReservaResponse> {
-    return this.db.transaction(async (tx) => {
+    const resultado = await this.db.transaction(async (tx) => {
       const [turno] = await tx.select().from(turnos).where(eq(turnos.id, input.turnoId)).limit(1);
       if (!turno) throw new NotFoundException('Turno no encontrado');
       if (turno.estado !== 'disponible') {
@@ -61,8 +65,23 @@ export class ReservasService {
         horaInicio: turno.horaInicio,
       });
 
-      return { reserva, whatsappLink };
+      return { reserva, whatsappLink, turno, cancha, local, propietario };
     });
+
+    // Fire-and-forget a propósito: la reserva ya quedó commiteada, y un fallo al
+    // notificar al propietario no debe demorar ni romper la respuesta al jugador.
+    this.whatsappNotificaciones
+      .notificarConfirmacion({
+        reservaId: resultado.reserva.id,
+        propietarioId: resultado.propietario.id,
+        telefonoPropietario: resultado.propietario.telefono,
+        nombreCancha: `${resultado.local.nombre} - ${resultado.cancha.tipoDeporte}`,
+        fecha: resultado.turno.fecha,
+        horaInicio: resultado.turno.horaInicio,
+      })
+      .catch(() => {});
+
+    return { reserva: resultado.reserva, whatsappLink: resultado.whatsappLink };
   }
 
   async misReservas(jugadorId: string) {

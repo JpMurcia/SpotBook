@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '@spotbook/database';
 
 const TABLAS = [
+  'notificaciones_whatsapp',
   'solicitudes_cancelacion',
   'reservas',
   'turnos',

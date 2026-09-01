@@ -42,6 +42,10 @@ export const estadoSolicitudEnum = pgEnum('estado_solicitud_cancelacion', [
   'aprobada',
   'rechazada',
 ]);
+export const estadoNotificacionWhatsappEnum = pgEnum('estado_notificacion_whatsapp', [
+  'enviado',
+  'fallido',
+]);
 
 /**
  * Drizzle no tiene un tipo `geography` nativo. Se guarda/lee como texto WKT
@@ -170,3 +174,24 @@ export const solicitudesCancelacion = pgTable('solicitudes_cancelacion', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   resueltoAt: timestamp('resuelto_at', { withTimezone: true }),
 });
+
+export const notificacionesWhatsapp = pgTable(
+  'notificaciones_whatsapp',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    reservaId: uuid('reserva_id')
+      .notNull()
+      .references(() => reservas.id),
+    propietarioId: uuid('propietario_id')
+      .notNull()
+      .references(() => usuarios.id),
+    estado: estadoNotificacionWhatsappEnum('estado').notNull(),
+    proveedorMessageId: text('proveedor_message_id'),
+    errorDetalle: text('error_detalle'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    reservaIdx: index('idx_notificaciones_whatsapp_reserva').on(t.reservaId),
+    estadoIdx: index('idx_notificaciones_whatsapp_estado').on(t.estado),
+  }),
+);
