@@ -72,4 +72,15 @@ export const api = {
     request<{ totalReservas: number; localesActivos: number; localesPendientes: number }>(
       '/admin/analiticas',
     ),
+
+  propietarioDashboard: () =>
+    request<{
+      reservasHoy: number;
+      reservasAyer: number;
+      turnosReservadosHoy: number;
+      turnosTotalHoy: number;
+      ingresosEstimadosHoy: number;
+      notificacionesEnviadas: number;
+      notificacionesFallidas: number;
+    }>('/propietario/dashboard'),
 };

@@ -12,6 +12,8 @@ import { TurnosController } from './turnos.controller';
 import { TurnosService } from './turnos.service';
 import { SolicitudesCancelacionController } from './solicitudes-cancelacion.controller';
 import { SolicitudesCancelacionService } from './solicitudes-cancelacion.service';
+import { DashboardController } from './dashboard.controller';
+import { DashboardService } from './dashboard.service';
 
 @Module({
   imports: [AuthModule],
@@ -25,6 +27,7 @@ import { SolicitudesCancelacionService } from './solicitudes-cancelacion.service
     CanchasController,
     TurnosController,
     SolicitudesCancelacionController,
+    DashboardController,
   ],
   providers: [
     LocalesService,
@@ -33,6 +36,7 @@ import { SolicitudesCancelacionService } from './solicitudes-cancelacion.service
     CanchasService,
     TurnosService,
     SolicitudesCancelacionService,
+    DashboardService,
   ],
 })
 export class PropietarioModule {}

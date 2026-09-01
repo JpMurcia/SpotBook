@@ -64,3 +64,14 @@ export const Analiticas = z.object({
   localesPendientes: z.number().int().nonnegative(),
 });
 export type Analiticas = z.infer<typeof Analiticas>;
+
+export const PropietarioDashboard = z.object({
+  reservasHoy: z.number().int().nonnegative(),
+  reservasAyer: z.number().int().nonnegative(),
+  turnosReservadosHoy: z.number().int().nonnegative(),
+  turnosTotalHoy: z.number().int().nonnegative(),
+  ingresosEstimadosHoy: z.number().nonnegative(),
+  notificacionesEnviadas: z.number().int().nonnegative(),
+  notificacionesFallidas: z.number().int().nonnegative(),
+});
+export type PropietarioDashboard = z.infer<typeof PropietarioDashboard>;

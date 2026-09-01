@@ -6,6 +6,7 @@ export default function PropietarioLayout({ children }: { children: ReactNode })
     <div className="min-h-screen bg-surface-light">
       <DashboardHeader
         links={[
+          { href: '/propietario/dashboard', label: 'Dashboard' },
           { href: '/propietario/locales', label: 'Mis locales' },
           { href: '/propietario/solicitudes', label: 'Solicitudes' },
         ]}
