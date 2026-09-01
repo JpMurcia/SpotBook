@@ -12,10 +12,10 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 [.specify/memory/constitution.md](.specify/memory/constitution.md).
 
 > **Estado en una línea**: MVP (Jugador/Propietario/SuperAdmin) + Tailwind/NativeWind +
-> Swagger + Docker dev/prod, todo implementado y verificado. Lo único pendiente en el
-> roadmap activo es WhatsApp Business API — ver
-> [Próxima sesión](#próxima-sesión-whatsapp-business-api) antes de arrancarlo, porque
-> depende de decisiones que solo puede tomar el dueño del proyecto.
+> Swagger + Docker dev/prod + notificaciones automáticas por WhatsApp (Meta Cloud API),
+> todo implementado y verificado — salvo el envío real a un WhatsApp, que necesita
+> credenciales de Meta for Developers del dueño del proyecto, ver
+> [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp).
 
 ## Tecnologías
 
@@ -27,8 +27,9 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 - **Auth**: JWT (access + refresh) + `argon2`
 - **Estilos**: Tailwind CSS (web) y NativeWind (mobile) — paleta de marca (Principio X)
 - **Documentación de API**: Swagger/OpenAPI vía `@nestjs/swagger`, en `/api/docs`
-- **Notificaciones**: enlace `wa.me` hoy; WhatsApp Business API (envío automatizado) —
-  *pendiente*
+- **Notificaciones**: enlace `wa.me` (manual, sigue activo) + envío automático por WhatsApp
+  Business Platform vía Meta Cloud API (`specs/002-notificaciones-whatsapp/`) — implementado
+  y verificado, salvo el envío real a un número de WhatsApp (*pendiente de credenciales*)
 
 Detalle y justificación de cada elección en [ARCHITECTURE.md](ARCHITECTURE.md) y
 [research.md](specs/001-sistema-reservas/research.md).
@@ -97,9 +98,17 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Retrofit a NativeWind
 
 ### Integración WhatsApp
-- [x] Enlace `wa.me` pre-llenado (el jugador lo envía manualmente al confirmar)
-- [ ] Notificación automatizada al propietario vía WhatsApp Business API — proveedor
-      (Meta Cloud API directo vs. Twilio/360dialog) pendiente de decidir en `research.md`
+- [x] Enlace `wa.me` pre-llenado (el jugador lo envía manualmente al confirmar) — sigue activo
+      en paralelo, no se retira (Principio IX)
+- [x] Proveedor decidido: Meta Cloud API directo (`specs/002-notificaciones-whatsapp/`)
+- [x] Envío automático al propietario al confirmar una reserva — implementado y no bloquea la
+      reserva si falla (verificado con reservas reales sin credenciales de Meta configuradas:
+      sigue devolviendo `201`, el fallo queda auditable en `notificaciones_whatsapp`)
+- [ ] Verificación en vivo del envío exitoso contra un WhatsApp real — necesita que el dueño
+      del proyecto cree la app en Meta for Developers, ver
+      [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)
+- [ ] Número dedicado de producción (explícitamente no el personal) y plantilla aprobada por
+      Meta
 
 ### Testing
 - [x] Suite Jest + Supertest en `apps/backend` — 24 tests (auth, jugador, propietario,
@@ -158,53 +167,65 @@ ARCHITECTURE.md) y se confirmó con los datos reales que nada se perdió. **No v
 el perfil Docker de *desarrollo* (`docker compose --profile full up`, con hot reload) se
 escribió pero no se levantó ni se probó en esta sesión — solo el de producción.
 
-**En progreso / próximo**: investigación (research.md) + implementación de la notificación
-automatizada por WhatsApp Business API.
+Después se abordaron las **notificaciones automáticas por WhatsApp** (Principio IX), siguiendo
+el flujo SpecKit completo:
+[spec.md](specs/002-notificaciones-whatsapp/spec.md) →
+[plan.md](specs/002-notificaciones-whatsapp/plan.md) →
+[research.md](specs/002-notificaciones-whatsapp/research.md) →
+[tasks.md](specs/002-notificaciones-whatsapp/tasks.md). El dueño del proyecto resolvió 2 de
+las 4 decisiones pendientes (proveedor: Meta Cloud API directo; número emisor: explícitamente
+**no** el personal, por el riesgo de perder su uso normal en WhatsApp al registrarlo en la
+plataforma de negocio) y se implementó T001-T010: tabla `notificaciones_whatsapp` (Drizzle),
+`WhatsappCloudApiClient` (fetch nativo, sin SDK de terceros), `WhatsappNotificacionesService`
+invocado *fire-and-forget* desde `ReservasService.crear()` tras confirmar la reserva. Verificado
+esta sesión: `tsc`/`lint` limpios, los 24 tests e2e existentes siguen pasando sin regresión, y
+—el caso más exigente— dos reservas reales por `curl` **sin** credenciales de Meta configuradas
+devolvieron `201` igual, con el fallo registrado en `notificaciones_whatsapp` con un
+`error_detalle` legible. **No verificado**: el envío exitoso real a un WhatsApp (Paso 3 de
+[quickstart.md](specs/002-notificaciones-whatsapp/quickstart.md)) — necesita credenciales de
+Meta for Developers que solo puede generar el dueño del proyecto (Principio III: se declara
+explícitamente en vez de asumir que funciona). El enlace `wa.me` manual no se tocó y sigue
+funcionando igual.
+
+**En progreso / próximo**: verificación en vivo del envío de WhatsApp contra un número real de
+Meta — ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp).
 
 **Sin empezar**: tests de `apps/web`/`apps/mobile`, CI/CD, hosting real (elegir dónde correr
-las imágenes Docker o usar Vercel/Render/Supabase), y publicación en tiendas.
+las imágenes Docker o usar Vercel/Render/Supabase), número de WhatsApp dedicado de producción,
+y publicación en tiendas.
 
-## Próxima sesión: WhatsApp Business API
+## Próxima sesión: verificar el envío real de WhatsApp
 
-**Objetivo** (Principio IX de la constitución): que la plataforma notifique sola al
-propietario cuando se confirma una reserva, sin depender de que el jugador presione
-"enviar" en WhatsApp — que es lo único que existe hoy
-(`apps/backend/src/common/whatsapp-link.util.ts`, un enlace `wa.me` pre-llenado).
+**Objetivo**: correr el Paso 3 de
+[quickstart.md](specs/002-notificaciones-whatsapp/quickstart.md) — confirmar que el propietario
+recibe de verdad un WhatsApp automático, no solo que el código lo intenta. El resto de la
+feature (código, tabla, no-bloqueo ante fallo, auditoría de fallos) ya está implementado y
+verificado — ver `specs/002-notificaciones-whatsapp/tasks.md` (T001-T010 hechas, T011 parcial).
 
-**Por qué no arrancó ya en esta sesión**: a diferencia de Swagger/Docker/Tailwind, esto no
-se puede resolver solo con trabajo técnico — depende de decisiones de cuenta/negocio que
-solo puede tomar el dueño del proyecto. La sesión que retome esto debería empezar
-preguntando (o el dueño del proyecto puede traer ya las respuestas):
+**Ya decidido, no volver a preguntar**:
+- Proveedor: Meta Cloud API directo.
+- Número emisor: **no** el personal del dueño del proyecto — el número de prueba gratuito de
+  Meta para desarrollo; un SIM/eSIM nuevo dedicado antes de producción.
 
-1. **¿Qué proveedor de WhatsApp Business Platform?**
-   - **Meta Cloud API directo** — gratis dentro de una cuota mensual de conversaciones,
-     pero exige verificar un Meta Business Manager (puede tardar días) y programar la
-     integración HTTP a mano.
-   - **Twilio** — integración más simple (SDK maduro, buena documentación), cobra por
-     conversación, no exige verificación directa con Meta (Twilio ya está verificado como
-     proveedor/BSP).
-   - **360dialog** — similar a Twilio, especializado en LATAM; puede salir más barato según
-     volumen.
-   Sin una cuenta de Meta Business ya verificada, Twilio/360dialog arrancan más rápido.
-2. **¿Ya existe (o se puede conseguir) un número de WhatsApp Business dedicado para
-   SpotBook?** Sin esto no hay desde dónde enviar los mensajes.
-3. **Texto de la plantilla de notificación**: WhatsApp exige que los mensajes que el
-   negocio inicia (no en respuesta a algo que escribió el usuario) usen una plantilla
-   pre-aprobada por Meta — la aprobación tarda entre horas y ~2 días. Se necesita el texto
-   exacto para poder enviarlo a aprobación antes de programar nada (el mensaje que ya arma
-   `whatsapp-link.util.ts` para el enlace manual es un buen punto de partida).
-4. **Presupuesto/tolerancia de costo**: cada conversación iniciada por el negocio tiene
-   costo variable por país y proveedor — vale la pena saber si hay un tope mensual esperado.
+**Qué falta para poder probarlo de verdad** (requiere al dueño del proyecto):
 
-**Qué NO cambia mientras tanto**: el enlace `wa.me` actual sigue funcionando igual — esto es
-una capa nueva encima, no un reemplazo, hasta que la automatizada esté probada de punta a
-punta (Principio III: no se retira lo que funciona por algo no verificado).
+1. Crear una app en [Meta for Developers](https://developers.facebook.com/), agregar el
+   producto WhatsApp — genera automáticamente el test number, `WHATSAPP_META_PHONE_NUMBER_ID`
+   y un token temporal de 24h (pasos exactos en `apps/backend/README.md`).
+2. Agregar el número de WhatsApp del propietario de prueba como destinatario verificado
+   (máximo 5 con el test number).
+3. Aprobar el texto final de la plantilla de notificación y someterla a Meta — la aprobación
+   tarda de horas a ~2 días (borrador ya definido: el mismo mensaje que arma hoy
+   `whatsapp-link.util.ts` para el enlace manual).
+4. Compartir `WHATSAPP_META_ACCESS_TOKEN` / `WHATSAPP_META_PHONE_NUMBER_ID` /
+   `WHATSAPP_META_TEMPLATE_NAME` para correr la verificación real.
 
-**Una vez resueltas esas 4 decisiones**, el flujo normal de este proyecto aplica (ver Flujo
-de Trabajo en la constitución): `/speckit-specify` para la nueva feature (o extender la
-`001-sistema-reservas`), un `research.md` documentando la elección de proveedor con su
-justificación, y `plan.md`/`tasks.md` antes de tocar código — igual que se hizo para el
-sistema de reservas original.
+**Sigue sin decidirse, no bloquea la verificación**: presupuesto/tope de costo por
+conversación, y cuándo comprar el número dedicado de producción.
+
+**Qué NO cambia mientras tanto**: el enlace `wa.me` actual sigue funcionando igual — es una
+capa nueva encima, no un reemplazo, hasta que la automatizada esté probada de punta a punta
+(Principio III: no se retira lo que funciona por algo no verificado).
 
 **Nota sobre herramientas pedidas**: se buscaron los skills `vercel-react-best-practices`,
 `vercel-react-native-skills` y `api-design-principles` en este entorno y no existen como
