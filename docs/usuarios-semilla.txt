@@ -1,0 +1,44 @@
+SpotBook — Usuarios semilla (entorno de desarrollo)
+====================================================
+Generado: 2026-08-31
+Fuente: packages/database/src/seed.ts (npm run db:seed)
+
+Un usuario por cada rol del sistema (jugador, propietario, superadmin), todos con la
+misma contraseña por defecto para facilitar pruebas manuales y de QA.
+
+Login: POST /auth/login con { "identificador": "<telefono o email>", "password": "..." }
+El "identificador" acepta indistintamente el teléfono o el email de la fila.
+
+--------------------------------------------------------------------------------------
+ROL          | TELEFONO       | EMAIL                          | CONTRASEÑA
+--------------------------------------------------------------------------------------
+jugador      | +573000000002  | jugador.seed@example.com       | Test1234!
+propietario  | +573000000001  | propietario.seed@example.com   | Test1234!
+superadmin   | +573000000003  | superadmin.seed@example.com    | Test1234!
+--------------------------------------------------------------------------------------
+
+Notas:
+- El usuario "propietario" ya existía en seed.ts desde la feature 001 (sistema de
+  reservas) y es dueño del local sembrado ("Complejo Deportivo Seed", aprobado, con
+  1 cancha de futbol_5 y turnos disponibles para hoy) — usarlo para probar el panel
+  Propietario con datos reales.
+- Los usuarios "jugador" y "superadmin" son nuevos: no existían como seed antes de
+  esta sesión (el jugador solo se creaba manualmente vía curl siguiendo
+  specs/001-sistema-reservas/quickstart.md, con otro teléfono: +573000000000, que
+  puede seguir existiendo en la base si se corrió ese paso alguna vez; y no había
+  ninguna forma de obtener un superadmin salvo insertarlo a mano).
+- Ya quedaron insertados en la base de datos de desarrollo actual (puerto 5401,
+  contenedor canchas_postgres) al momento de escribir este archivo — no hace falta
+  volver a correr el seed para tenerlos disponibles ahora mismo.
+- En una base de datos NUEVA (recién migrada, sin el propietario.seed previo),
+  `npm run db:seed` crea los 3 automáticamente en una sola corrida.
+- Si la base ya tiene un usuario con el teléfono +573000000001 (el propietario
+  original), volver a correr `npm run db:seed` fallará en ese insert por teléfono
+  duplicado (no tiene onConflictDoNothing) — es el comportamiento ya existente del
+  script, sin cambios de esta sesión.
+
+Seguridad:
+- Contraseña de un solo valor, hardcodeada a propósito — SOLO para entorno local de
+  desarrollo. No usar este patrón ni estas cuentas en un entorno desplegado/real.
+- No commitear este archivo si en algún momento las contraseñas dejan de ser un
+  placeholder de desarrollo.

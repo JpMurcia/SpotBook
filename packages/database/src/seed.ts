@@ -36,6 +36,28 @@ async function main() {
     })
     .returning();
 
+  const [jugador] = await db
+    .insert(usuarios)
+    .values({
+      rol: 'jugador',
+      nombre: 'Jugador Seed',
+      telefono: '+573000000002',
+      email: 'jugador.seed@example.com',
+      passwordHash,
+    })
+    .returning();
+
+  const [superadmin] = await db
+    .insert(usuarios)
+    .values({
+      rol: 'superadmin',
+      nombre: 'SuperAdmin Seed',
+      telefono: '+573000000003',
+      email: 'superadmin.seed@example.com',
+      passwordHash,
+    })
+    .returning();
+
   const [servicioWifi] = await db
     .insert(servicios)
     .values({ nombre: 'wifi' })
@@ -88,7 +110,9 @@ async function main() {
   ]);
 
   console.log('Seed completado:');
-  console.log(`  propietario: ${propietario.telefono} / Test1234!`);
+  console.log(`  propietario: ${propietario.telefono} / ${propietario.email} / Test1234!`);
+  console.log(`  jugador: ${jugador.telefono} / ${jugador.email} / Test1234!`);
+  console.log(`  superadmin: ${superadmin.telefono} / ${superadmin.email} / Test1234!`);
   console.log(`  local: ${local.id} (${local.nombre}) - lat=${SEED_LAT} lng=${SEED_LNG}`);
   console.log(`  cancha: ${cancha.id} (futbol_5)`);
   console.log('  3 turnos disponibles creados para hoy.');
