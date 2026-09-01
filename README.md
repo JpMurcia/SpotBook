@@ -12,14 +12,18 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 [.specify/memory/constitution.md](.specify/memory/constitution.md).
 
 > **Estado en una línea**: MVP (Jugador/Propietario/SuperAdmin) + Tailwind/NativeWind +
-> Swagger + Docker dev/prod + notificaciones automáticas por WhatsApp (Meta Cloud API),
-> todo implementado y verificado — salvo el envío real a un WhatsApp, que necesita
-> credenciales de Meta for Developers del dueño del proyecto, ver
-> [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp).
+> Swagger + Docker dev/prod + notificaciones automáticas por WhatsApp (Meta Cloud API) +
+> login móvil con sesión persistente + dashboard de métricas del Propietario, todo
+> implementado — salvo dos verificaciones manuales pendientes: el envío real a un WhatsApp
+> (credenciales de Meta, ver
+> [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)) y el render de la UI
+> de login móvil en un dispositivo real (ver
+> [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)).
 
 ## Tecnologías
 
-- **Mobile (Jugador)**: Expo + React Native, `react-native-maps`, `expo-location`
+- **Mobile (Jugador)**: Expo + React Native, `react-native-maps`, `expo-location`,
+  `expo-secure-store` (sesión persistente)
 - **Web (Propietario / SuperAdmin / Landing)**: Next.js 14 (App Router)
 - **API**: NestJS + Drizzle ORM
 - **Base de datos**: PostgreSQL 16 + PostGIS 3.4 (Docker)
@@ -88,10 +92,15 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 ### Frontend Admin (Web)
 - [x] Landing SEO pública
 - [x] Panel Propietario: "Mis locales", alta de local, solicitudes de cancelación
+- [x] Panel Propietario: Dashboard de métricas (reservas hoy/ayer, ocupación, ingresos
+      estimados, notificaciones WhatsApp — `specs/004-dashboard-propietario/`)
 - [x] Panel SuperAdmin: locales pendientes, analíticas
 - [x] Retrofit a Tailwind CSS
 
 ### Mobile App (Jugador)
+- [x] Login y registro con sesión persistente (`expo-secure-store`, renovación automática de
+      token ante un 401, logout explícito — `specs/003-login-movil/`); el checkout de reserva
+      exige sesión iniciada
 - [x] Mapa interactivo con filtros por deporte
 - [x] Detalle de local y selección de turno
 - [x] Confirmación de reserva + apertura de WhatsApp
@@ -187,12 +196,49 @@ Meta for Developers que solo puede generar el dueño del proyecto (Principio III
 explícitamente en vez de asumir que funciona). El enlace `wa.me` manual no se tocó y sigue
 funcionando igual.
 
+Después se implementó el **dashboard de métricas del Propietario**
+([spec.md](specs/004-dashboard-propietario/spec.md) →
+[plan.md](specs/004-dashboard-propietario/plan.md) →
+[tasks.md](specs/004-dashboard-propietario/tasks.md)): un endpoint nuevo y aislado por
+propietario (`GET /propietario/dashboard`, `DashboardService`) que agrega en vivo reservas de
+hoy/ayer, ocupación (turnos reservados vs. totales), ingresos estimados (tarifa diurna o
+nocturna según la hora del turno) y el resultado de las notificaciones automáticas de WhatsApp
+de `002-notificaciones-whatsapp` — sin tablas nuevas, reutilizando el mismo patrón de
+agregación con Drizzle que ya usa `AnaliticasService`. Verificado esta sesión de punta a punta
+con datos reales: se creó una reserva confirmada de hoy vía la API real (los datos sembrados
+habían quedado "de ayer" por el simple paso del tiempo desde que se corrió el seed) y se
+confirmó por `curl` y en el panel web que las 7 métricas son exactas; el aislamiento
+multi-tenant (Principio IV) se probó registrando un segundo propietario sin locales, que ve
+las 7 métricas en cero con el estado vacío correcto en la UI, no un error.
+
+También se agregó **autenticación real a la app móvil**
+([spec.md](specs/003-login-movil/spec.md) → [plan.md](specs/003-login-movil/plan.md) →
+[tasks.md](specs/003-login-movil/tasks.md)): pantallas de login y registro que reutilizan tal
+cual el backend de auth JWT ya existente, tokens persistidos en `expo-secure-store`
+(Keychain/EncryptedSharedPreferences) para que la sesión sobreviva a cerrar y reabrir la app,
+renovación automática del `accessToken` con el `refreshToken` guardado (con un reintento
+transparente ante un 401 antes de forzar logout), y un botón de cerrar sesión explícito. El
+contrato HTTP (`/auth/login`, `/auth/register`, `/auth/refresh`) quedó verificado contra el
+backend real, y `tsc`/`eslint` están limpios. **No verificado**: el render real de las
+pantallas — este entorno no tiene simulador/dispositivo Expo disponible, y tampoco
+`expo start --web` (faltan `react-native-web`/`@expo/metro-runtime`, deliberadamente fuera del
+alcance de esta feature) ni `expo start` nativo (falla por un problema preexistente de
+resolución de Metro con npm workspaces, ya presente desde `001-sistema-reservas`, no
+introducido por esta feature) — declarado explícitamente en `apps/mobile/README.md` en vez de
+asumirse funcional solo porque el código compila (Principio III).
+
 **En progreso / próximo**: verificación en vivo del envío de WhatsApp contra un número real de
-Meta — ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp).
+Meta (ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)) y verificación
+visual del login móvil con Expo Go o un emulador (ver
+[Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)).
 
 **Sin empezar**: tests de `apps/web`/`apps/mobile`, CI/CD, hosting real (elegir dónde correr
 las imágenes Docker o usar Vercel/Render/Supabase), número de WhatsApp dedicado de producción,
-y publicación en tiendas.
+y publicación en tiendas. También hay dos specs en borrador sin planificar todavía
+(`/speckit-plan` pendiente): [005-enlace-publico-qr](specs/005-enlace-publico-qr/spec.md)
+(enlace público y QR descargable por local) y
+[006-bloqueo-turnos-panel](specs/006-bloqueo-turnos-panel/spec.md) (UI en `apps/web` para el
+bloqueo manual de turnos que el backend ya soporta desde `001`).
 
 ## Próxima sesión: verificar el envío real de WhatsApp
 
@@ -226,6 +272,29 @@ conversación, y cuándo comprar el número dedicado de producción.
 **Qué NO cambia mientras tanto**: el enlace `wa.me` actual sigue funcionando igual — es una
 capa nueva encima, no un reemplazo, hasta que la automatizada esté probada de punta a punta
 (Principio III: no se retira lo que funciona por algo no verificado).
+
+## Próxima sesión: verificar el login móvil con Expo Go
+
+**Objetivo**: correr los Pasos 2-5 de
+[quickstart.md](specs/003-login-movil/quickstart.md) — confirmar visualmente que login,
+registro, persistencia de sesión entre aperturas, y logout forzando el checkout funcionan en
+la app real. El código (pantallas, módulo de sesión, reintento automático de token) ya está
+implementado y el Paso 1 (contrato HTTP contra el backend real) ya quedó verificado — ver
+`specs/003-login-movil/tasks.md` (T001-T013 hechas, verificación visual pendiente).
+
+**Qué falta para poder probarlo de verdad** (cualquiera de las dos):
+
+1. Un dispositivo físico con Expo Go, o un emulador Android/iOS configurado, corriendo
+   `npm run dev:mobile` contra el backend real.
+2. Alternativa sin dispositivo: instalar `react-native-web` y `@expo/metro-runtime`, y
+   resolver el problema de resolución del `main` de Metro con npm workspaces (el `main` de
+   `apps/mobile/package.json` apunta a una ruta relativa que solo existe hoisteada en la raíz
+   del monorepo, no dentro de `apps/mobile/node_modules`) — ver el detalle en
+   `apps/mobile/README.md` — para poder usar `expo start --web`.
+
+**Qué NO cambia mientras tanto**: el backend de auth no se tocó (mismo contrato de `001`), y
+`apps/web` sigue autenticando propietarios/superadmin exactamente igual que antes — esta
+feature es enteramente nueva superficie en `apps/mobile`, no un reemplazo de nada existente.
 
 **Nota sobre herramientas pedidas**: se buscaron los skills `vercel-react-best-practices`,
 `vercel-react-native-skills` y `api-design-principles` en este entorno y no existen como
