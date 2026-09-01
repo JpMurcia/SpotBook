@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, Linking } from 'react-native';
-import { api } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import type { CrearReservaResponse } from '@spotbook/shared-types';
 
 export default function ConfirmarReservaScreen({
   turnoId,
   onVolver,
+  onSesionExpirada,
 }: {
   turnoId: string;
   onVolver: () => void;
+  onSesionExpirada: () => void;
 }) {
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState<CrearReservaResponse | null>(null);
@@ -21,6 +23,13 @@ export default function ConfirmarReservaScreen({
       const respuesta = await api.crearReserva(turnoId);
       setResultado(respuesta);
     } catch (err) {
+      // Ya se intentó renovar el accessToken una vez dentro de api.ts (request()); si sigue
+      // en 401 aquí, el refreshToken también expiró — no tiene sentido mostrar un error
+      // genérico en checkout, se fuerza volver a login (FR-006, T007 de 003-login-movil).
+      if (err instanceof ApiError && err.status === 401) {
+        onSesionExpirada();
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Error al confirmar la reserva');
     } finally {
       setCargando(false);

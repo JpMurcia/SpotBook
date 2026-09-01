@@ -1,13 +1,47 @@
-import type { CanchaConDistancia, CrearReservaResponse } from '@spotbook/shared-types';
+import type {
+  AuthResponse,
+  CanchaConDistancia,
+  CrearReservaResponse,
+  LoginInput,
+  RegisterInput,
+} from '@spotbook/shared-types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
 
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 let accessToken: string | null = null;
+let refreshToken: string | null = null;
+
 export function setAccessToken(token: string | null) {
   accessToken = token;
 }
+export function setRefreshToken(token: string | null) {
+  refreshToken = token;
+}
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+function refrescarToken(token: string) {
+  return request<{ accessToken: string }>('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken: token }),
+  });
+}
+
+/**
+ * En un 401 fuera de /auth/*, intenta renovar el accessToken una sola vez con el
+ * refreshToken en memoria antes de reintentar la llamada original (research.md §2 de
+ * 003-login-movil). Si la renovación falla, limpia los tokens y propaga un ApiError(401)
+ * para que quien llame decida volver a login (ver ConfirmarReservaScreen).
+ */
+async function request<T>(path: string, options: RequestInit = {}, permitirReintento = true): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
@@ -17,14 +51,44 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
+  if (res.status === 401 && permitirReintento && refreshToken && !path.startsWith('/auth/')) {
+    try {
+      const { accessToken: nuevoAccessToken } = await refrescarToken(refreshToken);
+      setAccessToken(nuevoAccessToken);
+    } catch {
+      setAccessToken(null);
+      setRefreshToken(null);
+      throw new ApiError(401, 'Sesión expirada');
+    }
+    return request<T>(path, options, false);
+  }
+
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ? JSON.stringify(body.message) : `Error ${res.status}`);
+    const mensaje = body.message
+      ? typeof body.message === 'string'
+        ? body.message
+        : JSON.stringify(body.message)
+      : `Error ${res.status}`;
+    throw new ApiError(res.status, mensaje);
   }
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
 export const api = {
+  login: (identificador: string, password: string) =>
+    request<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identificador, password } satisfies LoginInput),
+    }),
+  register: (input: RegisterInput) =>
+    request<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  refresh: (token: string) => refrescarToken(token),
+
   buscarCanchas: (params: { lat: number; lng: number; radiusKm?: number; deporte?: string }) => {
     const query = new URLSearchParams({
       lat: String(params.lat),

@@ -13,6 +13,7 @@
     "@spotbook/shared-types": "*",
     "expo": "~51.0.28",
     "expo-location": "~17.0.1",
+    "expo-secure-store": "~13.0.2",
     "expo-status-bar": "~1.12.1",
     "nativewind": "4.1.23",
     "react": "18.2.0",

@@ -9,8 +9,10 @@ const DEPORTES: TipoDeporte[] = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol'
 
 export default function MapaScreen({
   onSeleccionarLocal,
+  onCerrarSesion,
 }: {
   onSeleccionarLocal: (localId: string) => void;
+  onCerrarSesion: () => void;
 }) {
   const [ubicacion, setUbicacion] = useState<{ lat: number; lng: number } | null>(null);
   const [deporte, setDeporte] = useState<TipoDeporte | undefined>(undefined);
@@ -60,6 +62,12 @@ export default function MapaScreen({
 
   return (
     <View className="flex-1">
+      <View className="flex-row items-center justify-between px-4 pt-2">
+        <Text className="text-sm font-bold text-slate-900">Explorar canchas</Text>
+        <Pressable onPress={onCerrarSesion}>
+          <Text className="text-xs font-semibold text-brand-dark">Cerrar sesión</Text>
+        </Pressable>
+      </View>
       <ScrollView horizontal className="grow-0 p-2" showsHorizontalScrollIndicator={false}>
         <Pressable onPress={() => setDeporte(undefined)}>
           <Text
