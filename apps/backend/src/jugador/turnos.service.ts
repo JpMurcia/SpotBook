@@ -14,6 +14,7 @@ export class TurnosService {
         horaInicio: turnos.horaInicio,
         duracionMinutos: turnos.duracionMinutos,
         estado: turnos.estado,
+        motivoBloqueo: turnos.motivoBloqueo,
       })
       .from(turnos)
       .where(and(eq(turnos.canchaId, canchaId), eq(turnos.fecha, fecha)));

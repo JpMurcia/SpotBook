@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ActualizarLocalInput, CrearLocalInput, Local } from '@spotbook/shared-types';
+import { ActualizarLocalInput, CrearLocalInput, Local, MetricasEnlace } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -36,6 +36,14 @@ export class LocalesController {
   @ApiResponse({ status: 201, description: 'Local creado', schema: zodSchema(Local) })
   crear(@Req() req: AuthedRequest, @Body(new ZodValidationPipe(CrearLocalInput)) body: CrearLocalInput) {
     return this.localesService.crear(req.user.sub, body);
+  }
+
+  @Get(':id/metricas-enlace')
+  @ApiOperation({ summary: 'Visitas y reservas atribuidas al enlace público de un local propio (últimos 30 días)' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  @ApiResponse({ status: 200, description: 'Métricas del enlace', schema: zodSchema(MetricasEnlace) })
+  metricasEnlace(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.localesService.obtenerMetricasEnlace(req.user.sub, id);
   }
 
   @Patch(':id')

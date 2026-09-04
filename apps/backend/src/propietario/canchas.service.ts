@@ -12,6 +12,11 @@ export class CanchasService {
     private readonly localesService: LocalesService,
   ) {}
 
+  async listarPorLocal(propietarioId: string, localId: string) {
+    await this.localesService.assertPropietario(localId, propietarioId);
+    return this.db.select().from(canchas).where(eq(canchas.localId, localId));
+  }
+
   async crear(propietarioId: string, localId: string, input: CrearCanchaInput) {
     await this.localesService.assertPropietario(localId, propietarioId);
     const [cancha] = await this.db

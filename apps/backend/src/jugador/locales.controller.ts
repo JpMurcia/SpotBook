@@ -1,5 +1,7 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { RegistrarVisitaResponse } from '@spotbook/shared-types';
+import { zodSchema } from '../common/swagger-zod.util';
 import { LocalesService } from './locales.service';
 
 @ApiTags('jugador')
@@ -14,5 +16,14 @@ export class LocalesController {
   @ApiResponse({ status: 404, description: 'Local no encontrado' })
   obtenerDetalle(@Param('id') id: string) {
     return this.localesService.obtenerDetalle(id);
+  }
+
+  @Post(':id/visitas')
+  @ApiOperation({ summary: 'Registrar una visita a la página pública del local' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  @ApiResponse({ status: 201, description: 'Visita registrada', schema: zodSchema(RegistrarVisitaResponse) })
+  @ApiResponse({ status: 404, description: 'Local no encontrado' })
+  registrarVisita(@Param('id') id: string) {
+    return this.localesService.registrarVisita(id);
   }
 }

@@ -7,6 +7,7 @@ import {
   solicitudesCancelacion,
   turnos,
   usuarios,
+  visitasEnlacePublico,
   type Db,
 } from '@spotbook/database';
 import type {
@@ -53,9 +54,21 @@ export class ReservasService {
         throw new ConflictException('El turno ya no está disponible');
       }
 
+      // Atribución de mejor esfuerzo (FR-007 de 005-enlace-publico-qr): un origenVisitaId
+      // inválido o inexistente nunca debe romper la creación de la reserva, solo se ignora.
+      let origenVisitaId: string | undefined;
+      if (input.origenVisitaId) {
+        const [visita] = await tx
+          .select({ id: visitasEnlacePublico.id })
+          .from(visitasEnlacePublico)
+          .where(eq(visitasEnlacePublico.id, input.origenVisitaId))
+          .limit(1);
+        origenVisitaId = visita?.id;
+      }
+
       const [reserva] = await tx
         .insert(reservas)
-        .values({ turnoId: turno.id, jugadorId, estado: 'confirmada' })
+        .values({ turnoId: turno.id, jugadorId, estado: 'confirmada', origenVisitaId })
         .returning();
 
       const whatsappLink = buildWhatsappLink({

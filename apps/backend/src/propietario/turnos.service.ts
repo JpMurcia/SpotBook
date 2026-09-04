@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { turnos, type Db } from '@spotbook/database';
 import type { BloquearTurnoInput } from '@spotbook/shared-types';
@@ -52,5 +52,27 @@ export class TurnosService {
       })
       .returning();
     return creado;
+  }
+
+  /** Revierte un bloqueo manual, devolviendo el turno a disponible (FR-008). */
+  async liberar(propietarioId: string, canchaId: string, turnoId: string) {
+    await this.canchasService.obtenerYValidar(canchaId, propietarioId);
+
+    const [turno] = await this.db
+      .select()
+      .from(turnos)
+      .where(and(eq(turnos.id, turnoId), eq(turnos.canchaId, canchaId)))
+      .limit(1);
+    if (!turno) throw new NotFoundException('Turno no encontrado');
+    if (turno.estado !== 'bloqueado') {
+      throw new ConflictException('El turno ya no está bloqueado');
+    }
+
+    const [actualizado] = await this.db
+      .update(turnos)
+      .set({ estado: 'disponible', motivoBloqueo: null })
+      .where(eq(turnos.id, turnoId))
+      .returning();
+    return actualizado;
   }
 }

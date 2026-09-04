@@ -70,6 +70,22 @@ export default function MisLocalesPage() {
                 {ESTADO_LABEL[local.estadoAprobacion] ?? local.estadoAprobacion}
               </span>
             </div>
+            <div className="mt-3 flex gap-4">
+              <Link
+                href={`/propietario/locales/${local.id}/canchas`}
+                className="text-sm font-medium text-brand-dark hover:underline"
+              >
+                Canchas →
+              </Link>
+              {local.estadoAprobacion === 'aprobado' && (
+                <Link
+                  href={`/propietario/locales/${local.id}/enlace`}
+                  className="text-sm font-medium text-brand-dark hover:underline"
+                >
+                  Enlace y QR →
+                </Link>
+              )}
+            </div>
           </li>
         ))}
       </ul>

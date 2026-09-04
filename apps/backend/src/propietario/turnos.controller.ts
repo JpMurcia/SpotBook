@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BloquearTurnoInput, Turno } from '@spotbook/shared-types';
@@ -35,5 +35,15 @@ export class TurnosController {
     @Body(new ZodValidationPipe(BloquearTurnoInput)) body: BloquearTurnoInput,
   ) {
     return this.turnosService.bloquear(req.user.sub, canchaId, body);
+  }
+
+  @Delete(':id/turnos/:turnoId/bloqueo')
+  @ApiOperation({ summary: 'Revertir un bloqueo manual, devolviendo el turno a disponible' })
+  @ApiParam({ name: 'id', description: 'ID de la cancha' })
+  @ApiParam({ name: 'turnoId', description: 'ID del turno bloqueado' })
+  @ApiResponse({ status: 200, description: 'Turno liberado', schema: zodSchema(Turno) })
+  @ApiResponse({ status: 409, description: 'El turno ya no está bloqueado' })
+  liberar(@Req() req: AuthedRequest, @Param('id') canchaId: string, @Param('turnoId') turnoId: string) {
+    return this.turnosService.liberar(req.user.sub, canchaId, turnoId);
   }
 }

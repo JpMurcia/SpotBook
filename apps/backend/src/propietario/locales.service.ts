@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
-import { locales, type Db } from '@spotbook/database';
-import type { ActualizarLocalInput, CrearLocalInput } from '@spotbook/shared-types';
+import { and, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { locales, reservas, visitasEnlacePublico, type Db } from '@spotbook/database';
+import type { ActualizarLocalInput, CrearLocalInput, MetricasEnlace } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
 
 const PROYECCION = {
@@ -57,6 +57,35 @@ export class LocalesService {
       })
       .where(eq(locales.id, localId));
     return this.obtenerProyectado(localId);
+  }
+
+  /** Visitas al enlace público y reservas atribuidas en los últimos 30 días (FR-007 de 005-enlace-publico-qr). */
+  async obtenerMetricasEnlace(propietarioId: string, localId: string): Promise<MetricasEnlace> {
+    await this.assertPropietario(localId, propietarioId);
+    const hace30Dias = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    const [[visitasRow], [reservasRow]] = await Promise.all([
+      this.db
+        .select({ total: sql<string>`count(*)` })
+        .from(visitasEnlacePublico)
+        .where(and(eq(visitasEnlacePublico.localId, localId), gte(visitasEnlacePublico.createdAt, hace30Dias))),
+      this.db
+        .select({ total: sql<string>`count(*)` })
+        .from(reservas)
+        .innerJoin(visitasEnlacePublico, eq(reservas.origenVisitaId, visitasEnlacePublico.id))
+        .where(
+          and(
+            eq(visitasEnlacePublico.localId, localId),
+            isNotNull(reservas.origenVisitaId),
+            gte(reservas.createdAt, hace30Dias),
+          ),
+        ),
+    ]);
+
+    return {
+      visitas30d: Number(visitasRow.total),
+      reservasAtribuidas30d: Number(reservasRow.total),
+    };
   }
 
   /** Lanza NotFound/Forbidden si el local no existe o no pertenece a este propietario (FR-011). */

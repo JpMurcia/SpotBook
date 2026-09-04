@@ -151,6 +151,20 @@ export const turnos = pgTable(
   }),
 );
 
+export const visitasEnlacePublico = pgTable(
+  'visitas_enlace_publico',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    localId: uuid('local_id')
+      .notNull()
+      .references(() => locales.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    localIdx: index('idx_visitas_enlace_publico_local_id').on(t.localId),
+  }),
+);
+
 export const reservas = pgTable('reservas', {
   id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
   turnoId: uuid('turno_id')
@@ -161,6 +175,10 @@ export const reservas = pgTable('reservas', {
     .notNull()
     .references(() => usuarios.id),
   estado: estadoReservaEnum('estado').notNull().default('confirmada'),
+  /** Visita del enlace público que originó esta reserva, si la hubo (atribución de mejor esfuerzo, ver specs/005-enlace-publico-qr/research.md §5). */
+  origenVisitaId: uuid('origen_visita_id').references(() => visitasEnlacePublico.id, {
+    onDelete: 'set null',
+  }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

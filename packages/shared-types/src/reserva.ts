@@ -12,6 +12,7 @@ export type Reserva = z.infer<typeof Reserva>;
 
 export const CrearReservaInput = z.object({
   turnoId: z.string().uuid(),
+  origenVisitaId: z.string().uuid().optional(),
 });
 export type CrearReservaInput = z.infer<typeof CrearReservaInput>;
 

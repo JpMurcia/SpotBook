@@ -65,6 +65,17 @@ export const Analiticas = z.object({
 });
 export type Analiticas = z.infer<typeof Analiticas>;
 
+export const RegistrarVisitaResponse = z.object({
+  id: z.string().uuid(),
+});
+export type RegistrarVisitaResponse = z.infer<typeof RegistrarVisitaResponse>;
+
+export const MetricasEnlace = z.object({
+  visitas30d: z.number().int().nonnegative(),
+  reservasAtribuidas30d: z.number().int().nonnegative(),
+});
+export type MetricasEnlace = z.infer<typeof MetricasEnlace>;
+
 export const PropietarioDashboard = z.object({
   reservasHoy: z.number().int().nonnegative(),
   reservasAyer: z.number().int().nonnegative(),

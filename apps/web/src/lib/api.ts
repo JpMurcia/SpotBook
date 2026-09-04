@@ -40,6 +40,21 @@ export const api = {
       body: JSON.stringify({ identificador, password }),
     }),
 
+  detalleLocalPublico: (id: string) =>
+    request<{
+      id: string;
+      nombre: string;
+      direccionTexto: string;
+      fotos: { id: string; url: string; orden: number }[];
+      servicios: string[];
+      canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
+      whatsappContacto: string;
+    }>(`/locales/${id}`),
+  turnosPublicosPorCancha: (canchaId: string, fecha: string) =>
+    request<
+      { id: string; horaInicio: string; duracionMinutos: number; estado: string }[]
+    >(`/canchas/${canchaId}/turnos?fecha=${fecha}`),
+
   misLocales: () =>
     request<
       { id: string; nombre: string; direccionTexto: string; estadoAprobacion: string; lat: number; lng: number }[]
@@ -71,6 +86,28 @@ export const api = {
   adminAnaliticas: () =>
     request<{ totalReservas: number; localesActivos: number; localesPendientes: number }>(
       '/admin/analiticas',
+    ),
+
+  canchasPorLocal: (localId: string) =>
+    request<
+      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[]
+    >(`/locales/${localId}/canchas`),
+  turnosPorCancha: (canchaId: string, fecha: string) =>
+    request<
+      { id: string; horaInicio: string; duracionMinutos: number; estado: string; motivoBloqueo: string | null }[]
+    >(`/canchas/${canchaId}/turnos?fecha=${fecha}`),
+  bloquearTurno: (
+    canchaId: string,
+    input: { fecha: string; horaInicio: string; duracionMinutos: number; motivo?: string },
+  ) => request(`/canchas/${canchaId}/turnos/bloqueo`, { method: 'POST', body: JSON.stringify(input) }),
+  liberarTurno: (canchaId: string, turnoId: string) =>
+    request(`/canchas/${canchaId}/turnos/${turnoId}/bloqueo`, { method: 'DELETE' }),
+
+  registrarVisita: (localId: string) =>
+    request<{ id: string }>(`/locales/${localId}/visitas`, { method: 'POST' }),
+  metricasEnlace: (localId: string) =>
+    request<{ visitas30d: number; reservasAtribuidas30d: number }>(
+      `/locales/${localId}/metricas-enlace`,
     ),
 
   propietarioDashboard: () =>
