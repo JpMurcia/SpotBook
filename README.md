@@ -13,12 +13,14 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 
 > **Estado en una línea**: MVP (Jugador/Propietario/SuperAdmin) + Tailwind/NativeWind +
 > Swagger + Docker dev/prod + notificaciones automáticas por WhatsApp (Meta Cloud API) +
-> login móvil con sesión persistente + dashboard de métricas del Propietario, todo
-> implementado — salvo dos verificaciones manuales pendientes: el envío real a un WhatsApp
-> (credenciales de Meta, ver
-> [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)) y el render de la UI
-> de login móvil en un dispositivo real (ver
-> [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)).
+> login móvil con sesión persistente + dashboard de métricas del Propietario + enlace
+> público/QR por local + bloqueo manual de turnos desde el panel, todo implementado — salvo
+> tres verificaciones manuales pendientes: el envío real a un WhatsApp (credenciales de Meta,
+> ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), el render de la
+> UI de login móvil en un dispositivo real (ver
+> [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)), y el hilo real de
+> atribución del enlace público vía deep link a la app móvil (ver
+> [Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
 
 ## Tecnologías
 
@@ -87,13 +89,23 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Endpoints Propietario (locales, fotos, servicios, canchas, bloqueos, cancelaciones)
 - [x] Endpoints SuperAdmin (aprobación de locales, analíticas)
 - [x] Rate limiting (`@nestjs/throttler`) + `helmet`
-- [x] Documentación Swagger/OpenAPI en todos los endpoints (22 endpoints, `/api/docs`)
+- [x] Documentación Swagger/OpenAPI en todos los endpoints (26 endpoints, `/api/docs`)
+- [x] Enlace público del local (`GET /locales/:id` con `whatsappContacto`), registro de visitas
+      y métricas del enlace, atribución opcional de reservas (`specs/005-enlace-publico-qr/`)
+- [x] Listar canchas de un local propio y revertir un bloqueo manual de turno
+      (`specs/006-bloqueo-turnos-panel/`)
 
 ### Frontend Admin (Web)
 - [x] Landing SEO pública
 - [x] Panel Propietario: "Mis locales", alta de local, solicitudes de cancelación
 - [x] Panel Propietario: Dashboard de métricas (reservas hoy/ayer, ocupación, ingresos
       estimados, notificaciones WhatsApp — `specs/004-dashboard-propietario/`)
+- [x] Panel Propietario: enlace público, QR descargable y métricas de visitas/reservas
+      atribuidas por local (`specs/005-enlace-publico-qr/`)
+- [x] Panel Propietario: lista de canchas por local, vista de turnos del día con bloqueo
+      manual (motivos sugeridos) y reversión de un bloqueo (`specs/006-bloqueo-turnos-panel/`)
+- [x] Página pública sin sesión por local (`/local/:id`) con horarios en vivo y CTA de
+      WhatsApp (`specs/005-enlace-publico-qr/`)
 - [x] Panel SuperAdmin: locales pendientes, analíticas
 - [x] Retrofit a Tailwind CSS
 
@@ -227,18 +239,45 @@ resolución de Metro con npm workspaces, ya presente desde `001-sistema-reservas
 introducido por esta feature) — declarado explícitamente en `apps/mobile/README.md` en vez de
 asumirse funcional solo porque el código compila (Principio III).
 
+Después se implementaron, en la misma sesión, **el enlace público/QR del local**
+([spec.md](specs/005-enlace-publico-qr/spec.md) → [plan.md](specs/005-enlace-publico-qr/plan.md)
+→ [tasks.md](specs/005-enlace-publico-qr/tasks.md)) y **el bloqueo manual de turnos desde el
+panel** ([spec.md](specs/006-bloqueo-turnos-panel/spec.md) →
+[plan.md](specs/006-bloqueo-turnos-panel/plan.md) →
+[tasks.md](specs/006-bloqueo-turnos-panel/tasks.md)). Enlace/QR: `GET /locales/:id` (endpoint
+público ya existente) gana un campo derivado `whatsappContacto`; se agregó la tabla
+`visitas_enlace_publico` y una columna opcional `reservas.origen_visita_id` para atribuir de
+mejor esfuerzo una reserva al enlace; el QR se genera y descarga enteramente en el navegador
+(sin endpoint nuevo). Bloqueo de turnos: se agregaron dos endpoints que la planificación
+original no había previsto y que aparecieron recién al construir la UI —
+`GET /locales/:id/canchas` (no existía ninguna forma de listar las canchas de un local después
+de crearlo) y `DELETE /canchas/:id/turnos/:turnoId/bloqueo` (para revertir un bloqueo, ya
+señalado como pendiente en la propia spec). **Dos bugs reales encontrados y corregidos durante
+la verificación** (no durante la planificación): el endpoint de turnos reutilizado no
+proyectaba `motivoBloqueo`, y `turno.horaInicio` llega como `HH:mm:ss` desde Postgres mientras
+que `BloquearTurnoInput` exige `HH:mm` exacto — sin el `.slice(0, 5)` correspondiente, bloquear
+cualquier turno ya existente desde la UI habría fallado con 400. Verificado esta sesión: los 24
+tests e2e existentes siguen pasando sin regresión tras el cambio de esquema, y ambos flujos
+completos se probaron en un navegador real contra Postgres real — la página pública muestra
+info/horarios/CTA de WhatsApp y registra visitas (`visitas30d` subió de verdad al recargarla),
+el panel de enlace muestra un QR válido descargable y las métricas reales (una reserva creada
+con `origenVisitaId` incrementó `reservasAtribuidas30d` a 1), y el ciclo completo
+bloquear→ver diferenciado→liberar funcionó de punta a punta en el panel de una cancha real.
+**No verificado**: el hilo real de atribución vía deep link hacia `apps/mobile` — el Paso 5 de
+[quickstart.md](specs/005-enlace-publico-qr/quickstart.md) se validó simulando por `curl` el
+`origenVisitaId` que la app enviaría, no con un deep link real ni un dispositivo/emulador (ver
+[Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
+
 **En progreso / próximo**: verificación en vivo del envío de WhatsApp contra un número real de
-Meta (ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)) y verificación
+Meta (ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), verificación
 visual del login móvil con Expo Go o un emulador (ver
-[Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)).
+[Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)), y verificación del
+deep link real de atribución del enlace público (ver
+[Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
 
 **Sin empezar**: tests de `apps/web`/`apps/mobile`, CI/CD, hosting real (elegir dónde correr
 las imágenes Docker o usar Vercel/Render/Supabase), número de WhatsApp dedicado de producción,
-y publicación en tiendas. También hay dos specs en borrador sin planificar todavía
-(`/speckit-plan` pendiente): [005-enlace-publico-qr](specs/005-enlace-publico-qr/spec.md)
-(enlace público y QR descargable por local) y
-[006-bloqueo-turnos-panel](specs/006-bloqueo-turnos-panel/spec.md) (UI en `apps/web` para el
-bloqueo manual de turnos que el backend ya soporta desde `001`).
+y publicación en tiendas.
 
 ## Próxima sesión: verificar el envío real de WhatsApp
 
@@ -295,6 +334,29 @@ implementado y el Paso 1 (contrato HTTP contra el backend real) ya quedó verifi
 **Qué NO cambia mientras tanto**: el backend de auth no se tocó (mismo contrato de `001`), y
 `apps/web` sigue autenticando propietarios/superadmin exactamente igual que antes — esta
 feature es enteramente nueva superficie en `apps/mobile`, no un reemplazo de nada existente.
+
+## Próxima sesión: verificar la atribución del enlace público vía deep link
+
+**Objetivo**: correr el Paso 5 real de
+[quickstart.md](specs/005-enlace-publico-qr/quickstart.md) — confirmar que una reserva creada
+desde la app móvil, llegando por el deep link del enlace público, queda de verdad atribuida en
+`reservasAtribuidas30d`, no solo simulado por `curl`. El resto de la feature (enlace, QR,
+registro de visitas, métricas, el campo `whatsappContacto`) ya está implementado y verificado —
+ver `specs/005-enlace-publico-qr/tasks.md` (T001-T022 y T024 hechas, T023 pendiente).
+
+**Qué falta para poder probarlo de verdad**:
+
+1. Implementar T023: capturar `origenVisitaId` de un deep link
+   `spotbook://locales/:id?origenVisitaId=...` en el entry point de `apps/mobile` y reenviarlo
+   en `crearReserva` (`apps/mobile/src/lib/api.ts`) si está presente.
+2. Un dispositivo físico con Expo Go, o un emulador Android/iOS configurado, para abrir el deep
+   link real desde la página pública y completar una reserva — mismo bloqueo de entorno que
+   [verificar el login móvil con Expo Go](#próxima-sesión-verificar-el-login-móvil-con-expo-go).
+
+**Qué NO cambia mientras tanto**: la página pública, el QR y las métricas ya funcionan
+igual sin esto — `reservasAtribuidas30d` simplemente se mantiene en `0` salvo que se envíe
+`origenVisitaId` manualmente (como se hizo en esta sesión para verificar el cálculo del lado del
+backend).
 
 **Nota sobre herramientas pedidas**: se buscaron los skills `vercel-react-best-practices`,
 `vercel-react-native-skills` y `api-design-principles` en este entorno y no existen como
