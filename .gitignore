@@ -23,6 +23,10 @@ npm-debug.log*
 
 # Testing
 coverage/
+test-results/
+playwright-report/
+blob-report/
+.features-gen/
 
 # TypeScript incremental build cache
 *.tsbuildinfo
