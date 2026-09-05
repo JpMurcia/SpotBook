@@ -47,7 +47,10 @@ export class LocalesController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Actualizar datos de un local propio' })
+  @ApiOperation({
+    summary:
+      'Actualizar datos de un local propio (nombre, dirección, ubicación y contacto: ciudad, WhatsApp directo, correo, Instagram, Facebook)',
+  })
   @ApiParam({ name: 'id', description: 'ID del local' })
   @ApiBody({ schema: zodSchema(ActualizarLocalInput) })
   @ApiResponse({ status: 200, description: 'Local actualizado', schema: zodSchema(Local) })

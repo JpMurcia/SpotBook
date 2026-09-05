@@ -38,13 +38,34 @@ export default function EnlaceLocalPage() {
     setTimeout(() => setCopiado(false), 2000);
   }
 
-  function descargarQr() {
+  function descargarQrPng() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
     a.download = `spotbook-qr-${params.id}.png`;
     a.click();
+  }
+
+  async function descargarQrSvg() {
+    const svg = await QRCode.toString(enlace, { type: 'svg', margin: 1 });
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `spotbook-qr-${params.id}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function compartirWhatsapp() {
+    const mensaje = `Mira los horarios en vivo de mi local en SpotBook: ${enlace}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noreferrer');
+  }
+
+  async function compartirInstagram() {
+    await navigator.clipboard.writeText(enlace);
+    window.open('https://instagram.com', '_blank', 'noreferrer');
   }
 
   return (
@@ -70,18 +91,44 @@ export default function EnlaceLocalPage() {
             {copiado ? 'Copiado' : 'Copiar'}
           </button>
         </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={compartirWhatsapp}
+            className="rounded-lg border border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand-dark transition-colors hover:bg-brand/20"
+          >
+            Compartir por WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={compartirInstagram}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300"
+          >
+            Compartir por Instagram
+          </button>
+        </div>
       </section>
 
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="font-semibold text-slate-900">Código QR</h2>
         <canvas ref={canvasRef} className="mt-3 rounded-lg border border-slate-100" />
-        <button
-          type="button"
-          onClick={descargarQr}
-          className="mt-4 block rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300"
-        >
-          Descargar QR
-        </button>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={descargarQrPng}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300"
+          >
+            Descargar PNG
+          </button>
+          <button
+            type="button"
+            onClick={descargarQrSvg}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300"
+          >
+            Descargar SVG
+          </button>
+        </div>
       </section>
 
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

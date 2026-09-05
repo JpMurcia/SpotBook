@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { BloqueoModal } from '@/components/BloqueoModal';
 
 interface Turno {
   id: string;
@@ -11,8 +12,6 @@ interface Turno {
   estado: 'disponible' | 'reservado' | 'bloqueado';
   motivoBloqueo: string | null;
 }
-
-const MOTIVOS_SUGERIDOS = ['Mantenimiento', 'Reserva presencial', 'Uso personal'];
 
 const ESTADO_ESTILO: Record<Turno['estado'], string> = {
   disponible: 'border-brand/30 bg-brand/5 text-brand-dark hover:bg-brand/10 cursor-pointer',
@@ -141,59 +140,17 @@ export default function TurnosDeCanchaPage() {
       </div>
 
       {turnoModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-lg">
-            <h2 className="text-lg font-bold text-slate-900">Bloquear horario manualmente</h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              {fecha} a las {turnoModal.horaInicio.slice(0, 5)}
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {MOTIVOS_SUGERIDOS.map((sugerido) => (
-                <button
-                  key={sugerido}
-                  type="button"
-                  onClick={() => setMotivo(sugerido)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                    motivo === sugerido
-                      ? 'border-brand bg-brand/10 text-brand-dark'
-                      : 'border-slate-200 text-slate-600 hover:border-slate-300'
-                  }`}
-                >
-                  {sugerido}
-                </button>
-              ))}
-            </div>
-
-            <input
-              value={motivo}
-              onChange={(e) => setMotivo(e.target.value)}
-              placeholder="Motivo (opcional)"
-              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-            />
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTurnoModal(null);
-                  setMotivo('');
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={accionEnCurso}
-                onClick={confirmarBloqueo}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white disabled:opacity-60"
-              >
-                Bloquear
-              </button>
-            </div>
-          </div>
-        </div>
+        <BloqueoModal
+          contexto={`${fecha} a las ${turnoModal.horaInicio.slice(0, 5)}`}
+          motivo={motivo}
+          onMotivoChange={setMotivo}
+          onCancelar={() => {
+            setTurnoModal(null);
+            setMotivo('');
+          }}
+          onConfirmar={confirmarBloqueo}
+          accionEnCurso={accionEnCurso}
+        />
       )}
     </div>
   );

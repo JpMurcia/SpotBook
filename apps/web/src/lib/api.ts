@@ -45,6 +45,10 @@ export const api = {
       id: string;
       nombre: string;
       direccionTexto: string;
+      ciudad: string | null;
+      correoContacto: string | null;
+      instagram: string | null;
+      facebook: string | null;
       fotos: { id: string; url: string; orden: number }[];
       servicios: string[];
       canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
@@ -57,10 +61,36 @@ export const api = {
 
   misLocales: () =>
     request<
-      { id: string; nombre: string; direccionTexto: string; estadoAprobacion: string; lat: number; lng: number }[]
+      {
+        id: string;
+        nombre: string;
+        direccionTexto: string;
+        estadoAprobacion: string;
+        lat: number;
+        lng: number;
+        ciudad: string | null;
+        whatsappDirecto: string | null;
+        correoContacto: string | null;
+        instagram: string | null;
+        facebook: string | null;
+      }[]
     >('/locales/me'),
   crearLocal: (input: { nombre: string; direccionTexto: string; lat: number; lng: number }) =>
     request<{ id: string }>('/locales', { method: 'POST', body: JSON.stringify(input) }),
+  actualizarLocal: (
+    localId: string,
+    input: Partial<{
+      nombre: string;
+      direccionTexto: string;
+      lat: number;
+      lng: number;
+      ciudad: string;
+      whatsappDirecto: string;
+      correoContacto: string;
+      instagram: string;
+      facebook: string;
+    }>,
+  ) => request(`/locales/${localId}`, { method: 'PATCH', body: JSON.stringify(input) }),
   actualizarServicios: (localId: string, servicios: string[]) =>
     request(`/locales/${localId}/servicios`, { method: 'PUT', body: JSON.stringify({ servicios }) }),
   agregarFoto: (localId: string, url: string) =>
@@ -102,6 +132,21 @@ export const api = {
   ) => request(`/canchas/${canchaId}/turnos/bloqueo`, { method: 'POST', body: JSON.stringify(input) }),
   liberarTurno: (canchaId: string, turnoId: string) =>
     request(`/canchas/${canchaId}/turnos/${turnoId}/bloqueo`, { method: 'DELETE' }),
+
+  reservasConContacto: (localId?: string) =>
+    request<
+      {
+        id: string;
+        estado: string;
+        fecha: string;
+        horaInicio: string;
+        localId: string;
+        localNombre: string;
+        tipoDeporte: string;
+        jugadorNombre: string;
+        jugadorTelefono: string;
+      }[]
+    >(`/propietario/reservas${localId ? `?localId=${localId}` : ''}`),
 
   registrarVisita: (localId: string) =>
     request<{ id: string }>(`/locales/${localId}/visitas`, { method: 'POST' }),

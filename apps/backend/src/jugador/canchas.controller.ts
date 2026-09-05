@@ -11,7 +11,10 @@ export class CanchasController {
   constructor(private readonly canchasService: CanchasService) {}
 
   @Get('search')
-  @ApiOperation({ summary: 'Buscar canchas cercanas por geolocalización (ST_DWithin)' })
+  @ApiOperation({
+    summary:
+      'Buscar canchas cercanas por geolocalización (ST_DWithin), opcionalmente filtradas por texto libre (`q`) sobre nombre/dirección del local',
+  })
   @ApiResponse({
     status: 200,
     description: 'Canchas ordenadas por distancia',

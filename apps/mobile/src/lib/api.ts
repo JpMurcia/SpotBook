@@ -4,6 +4,7 @@ import type {
   CrearReservaResponse,
   LoginInput,
   RegisterInput,
+  ReservaConDetalle,
 } from '@spotbook/shared-types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
@@ -89,15 +90,23 @@ export const api = {
     }),
   refresh: (token: string) => refrescarToken(token),
 
-  buscarCanchas: (params: { lat: number; lng: number; radiusKm?: number; deporte?: string }) => {
+  buscarCanchas: (params: {
+    lat: number;
+    lng: number;
+    radiusKm?: number;
+    deporte?: string;
+    q?: string;
+  }) => {
     const query = new URLSearchParams({
       lat: String(params.lat),
       lng: String(params.lng),
       ...(params.radiusKm ? { radiusKm: String(params.radiusKm) } : {}),
       ...(params.deporte ? { deporte: params.deporte } : {}),
+      ...(params.q ? { q: params.q } : {}),
     });
     return request<CanchaConDistancia[]>(`/canchas/search?${query.toString()}`);
   },
+  reservasMe: () => request<ReservaConDetalle[]>('/reservas/me'),
   obtenerLocal: (id: string) =>
     request<{
       id: string;

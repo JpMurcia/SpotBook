@@ -7,6 +7,10 @@ interface DetalleLocal {
   id: string;
   nombre: string;
   direccionTexto: string;
+  ciudad: string | null;
+  correoContacto: string | null;
+  instagram: string | null;
+  facebook: string | null;
   fotos: { id: string; url: string; orden: number }[];
   servicios: string[];
   canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
@@ -100,7 +104,18 @@ export default function LocalPublicoPage({ params }: { params: { id: string } })
 
       <div className="mx-auto max-w-2xl px-6 py-8">
         <h1 className="text-2xl font-bold text-slate-900">{local.nombre}</h1>
-        <p className="mt-1 text-sm text-ink-muted">{local.direccionTexto}</p>
+        <p className="mt-1 text-sm text-ink-muted">
+          {local.direccionTexto}
+          {local.ciudad ? ` · ${local.ciudad}` : ''}
+        </p>
+
+        {(local.instagram || local.facebook || local.correoContacto) && (
+          <div className="mt-3 flex flex-wrap gap-3 text-sm text-ink-muted">
+            {local.instagram && <span>📷 {local.instagram}</span>}
+            {local.facebook && <span>👍 {local.facebook}</span>}
+            {local.correoContacto && <span>✉️ {local.correoContacto}</span>}
+          </div>
+        )}
 
         {local.fotos.length > 0 && (
           <div className="mt-4 flex gap-2 overflow-x-auto">

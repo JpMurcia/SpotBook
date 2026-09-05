@@ -98,7 +98,26 @@ export class ReservasService {
   }
 
   async misReservas(jugadorId: string) {
-    return this.db.select().from(reservas).where(eq(reservas.jugadorId, jugadorId));
+    const filas = await this.db
+      .select({
+        id: reservas.id,
+        turnoId: reservas.turnoId,
+        jugadorId: reservas.jugadorId,
+        estado: reservas.estado,
+        createdAt: reservas.createdAt,
+        localNombre: locales.nombre,
+        tipoDeporte: canchas.tipoDeporte,
+        fecha: turnos.fecha,
+        horaInicio: turnos.horaInicio,
+      })
+      .from(reservas)
+      .innerJoin(turnos, eq(reservas.turnoId, turnos.id))
+      .innerJoin(canchas, eq(turnos.canchaId, canchas.id))
+      .innerJoin(locales, eq(canchas.localId, locales.id))
+      .where(eq(reservas.jugadorId, jugadorId))
+      .orderBy(turnos.fecha, turnos.horaInicio);
+
+    return filas.map((fila) => ({ ...fila, horaInicio: fila.horaInicio.slice(0, 5) }));
   }
 
   async solicitarCancelacion(

@@ -72,6 +72,12 @@ export default function MisLocalesPage() {
             </div>
             <div className="mt-3 flex gap-4">
               <Link
+                href={`/propietario/locales/${local.id}/editar`}
+                className="text-sm font-medium text-brand-dark hover:underline"
+              >
+                Editar →
+              </Link>
+              <Link
                 href={`/propietario/locales/${local.id}/canchas`}
                 className="text-sm font-medium text-brand-dark hover:underline"
               >

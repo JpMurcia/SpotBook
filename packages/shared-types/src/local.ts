@@ -14,17 +14,30 @@ export const FotoLocal = z.object({
 });
 export type FotoLocal = z.infer<typeof FotoLocal>;
 
-export const Local = z.object({
-  id: z.string().uuid(),
-  propietarioId: z.string().uuid(),
-  nombre: z.string().min(1),
-  direccionTexto: z.string().min(1),
-  ubicacion: Coordenadas,
-  estadoAprobacion: EstadoAprobacionLocal,
-  servicios: z.array(TipoServicio),
-  fotos: z.array(FotoLocal).default([]),
-  createdAt: z.coerce.date(),
+/** Datos de contacto opcionales del local (008-paridad-diseno-mockup, US3) — ninguno es parte de
+ * la creación mínima, solo editables después vía "Gestión del local". */
+export const ContactoLocal = z.object({
+  ciudad: z.string().min(1).optional().nullable(),
+  whatsappDirecto: z.string().min(1).optional().nullable(),
+  correoContacto: z.string().email().optional().nullable(),
+  instagram: z.string().min(1).optional().nullable(),
+  facebook: z.string().min(1).optional().nullable(),
 });
+export type ContactoLocal = z.infer<typeof ContactoLocal>;
+
+export const Local = z
+  .object({
+    id: z.string().uuid(),
+    propietarioId: z.string().uuid(),
+    nombre: z.string().min(1),
+    direccionTexto: z.string().min(1),
+    ubicacion: Coordenadas,
+    estadoAprobacion: EstadoAprobacionLocal,
+    servicios: z.array(TipoServicio),
+    fotos: z.array(FotoLocal).default([]),
+    createdAt: z.coerce.date(),
+  })
+  .merge(ContactoLocal);
 export type Local = z.infer<typeof Local>;
 
 export const CrearLocalInput = z.object({
@@ -40,12 +53,14 @@ export const ActualizarServiciosInput = z.object({
 });
 export type ActualizarServiciosInput = z.infer<typeof ActualizarServiciosInput>;
 
-export const ActualizarLocalInput = z.object({
-  nombre: z.string().min(1).optional(),
-  direccionTexto: z.string().min(1).optional(),
-  lat: z.number().min(-90).max(90).optional(),
-  lng: z.number().min(-180).max(180).optional(),
-});
+export const ActualizarLocalInput = z
+  .object({
+    nombre: z.string().min(1).optional(),
+    direccionTexto: z.string().min(1).optional(),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
+  })
+  .merge(ContactoLocal);
 export type ActualizarLocalInput = z.infer<typeof ActualizarLocalInput>;
 
 export const AgregarFotoInput = z.object({

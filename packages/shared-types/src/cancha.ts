@@ -40,5 +40,6 @@ export const BuscarCanchasQuery = z.object({
   lng: z.coerce.number().min(-180).max(180),
   radiusKm: z.coerce.number().positive().max(100).default(5),
   deporte: TipoDeporte.optional(),
+  q: z.string().min(1).optional(),
 });
 export type BuscarCanchasQuery = z.infer<typeof BuscarCanchasQuery>;

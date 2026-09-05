@@ -86,6 +86,13 @@ export const locales = pgTable(
     direccionTexto: text('direccion_texto').notNull(),
     ubicacion: geography('ubicacion').notNull(),
     estadoAprobacion: estadoAprobacionEnum('estado_aprobacion').notNull().default('pendiente'),
+    // Campos de contacto opcionales (008-paridad-diseno-mockup, US3) — ninguno es parte de la
+    // creación mínima del local, solo editables después vía "Gestión del local".
+    ciudad: text('ciudad'),
+    whatsappDirecto: text('whatsapp_directo'),
+    correoContacto: text('correo_contacto'),
+    instagram: text('instagram'),
+    facebook: text('facebook'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({

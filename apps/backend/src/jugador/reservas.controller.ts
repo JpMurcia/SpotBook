@@ -5,7 +5,7 @@ import {
   CrearReservaInput,
   CrearReservaResponse,
   CrearSolicitudCancelacionInput,
-  Reserva,
+  ReservaConDetalle,
   SolicitudCancelacion,
 } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
@@ -42,8 +42,8 @@ export class ReservasController {
   }
 
   @Get('me')
-  @ApiOperation({ summary: 'Listar mis reservas' })
-  @ApiResponse({ status: 200, description: 'Reservas del jugador autenticado', schema: { type: 'array', items: zodSchema(Reserva) } })
+  @ApiOperation({ summary: 'Listar mis reservas, con local/cancha/fecha/hora ya resueltos' })
+  @ApiResponse({ status: 200, description: 'Reservas del jugador autenticado', schema: { type: 'array', items: zodSchema(ReservaConDetalle) } })
   misReservas(@Req() req: AuthedRequest) {
     return this.reservasService.misReservas(req.user.sub);
   }

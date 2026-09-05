@@ -11,6 +11,11 @@ const PROYECCION = {
   direccionTexto: locales.direccionTexto,
   estadoAprobacion: locales.estadoAprobacion,
   createdAt: locales.createdAt,
+  ciudad: locales.ciudad,
+  whatsappDirecto: locales.whatsappDirecto,
+  correoContacto: locales.correoContacto,
+  instagram: locales.instagram,
+  facebook: locales.facebook,
   lat: sql<string>`ST_Y(${locales.ubicacion}::geometry)`,
   lng: sql<string>`ST_X(${locales.ubicacion}::geometry)`,
 };

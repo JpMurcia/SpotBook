@@ -14,6 +14,8 @@ import { SolicitudesCancelacionController } from './solicitudes-cancelacion.cont
 import { SolicitudesCancelacionService } from './solicitudes-cancelacion.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { ReservasController } from './reservas.controller';
+import { ReservasService } from './reservas.service';
 
 @Module({
   imports: [AuthModule],
@@ -28,6 +30,7 @@ import { DashboardService } from './dashboard.service';
     TurnosController,
     SolicitudesCancelacionController,
     DashboardController,
+    ReservasController,
   ],
   providers: [
     LocalesService,
@@ -37,6 +40,7 @@ import { DashboardService } from './dashboard.service';
     TurnosService,
     SolicitudesCancelacionService,
     DashboardService,
+    ReservasService,
   ],
 })
 export class PropietarioModule {}

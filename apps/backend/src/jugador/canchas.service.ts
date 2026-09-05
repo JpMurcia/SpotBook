@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, ilike, or, sql } from 'drizzle-orm';
 import { canchas, locales, type Db } from '@spotbook/database';
 import type { BuscarCanchasQuery, CanchaConDistancia } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
@@ -20,6 +20,10 @@ export class CanchasService {
     ];
     if (query.deporte) {
       condiciones.push(eq(canchas.tipoDeporte, query.deporte));
+    }
+    if (query.q) {
+      const texto = `%${query.q}%`;
+      condiciones.push(or(ilike(locales.nombre, texto), ilike(locales.direccionTexto, texto))!);
     }
 
     const filas = await this.db

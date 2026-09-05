@@ -1,44 +1,52 @@
 SpotBook — Usuarios semilla (entorno de desarrollo)
 ====================================================
-Generado: 2026-08-31
+Generado: 2026-09-05 (actualizado en 008-paridad-diseno-mockup)
 Fuente: packages/database/src/seed.ts (npm run db:seed)
 
-Un usuario por cada rol del sistema (jugador, propietario, superadmin), todos con la
-misma contraseña por defecto para facilitar pruebas manuales y de QA.
+2 propietarios, 5 jugadores y 1 superadmin, todos con la misma contraseña por defecto para
+facilitar pruebas manuales y de QA. Los 5 locales sembrados están en Florencia, Caquetá (misma
+ciudad que usa el prototipo interactivo como ejemplo).
 
 Login: POST /auth/login con { "identificador": "<telefono o email>", "password": "..." }
 El "identificador" acepta indistintamente el teléfono o el email de la fila.
 
---------------------------------------------------------------------------------------
-ROL          | TELEFONO       | EMAIL                          | CONTRASEÑA
---------------------------------------------------------------------------------------
-jugador      | +573000000002  | jugador.seed@example.com       | Test1234!
-propietario  | +573000000001  | propietario.seed@example.com   | Test1234!
-superadmin   | +573000000003  | superadmin.seed@example.com    | Test1234!
---------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+ROL          | NOMBRE             | TELEFONO       | EMAIL                          | CONTRASEÑA
+--------------------------------------------------------------------------------------------------
+propietario  | Propietario Seed   | +573000000001  | propietario.seed@example.com   | Test1234!
+propietario  | Marcela Vargas     | +573000000010  | marcela.vargas@example.com     | Test1234!
+jugador      | Jugador Seed       | +573000000002  | jugador.seed@example.com       | Test1234!
+jugador      | Camila Torres      | +573000000004  | camila.torres@example.com      | Test1234!
+jugador      | Julián Perdomo     | +573000000005  | julian.perdomo@example.com     | Test1234!
+jugador      | Laura Muñoz        | +573000000006  | laura.munoz@example.com        | Test1234!
+jugador      | Esteban Rojas      | +573000000007  | esteban.rojas@example.com      | Test1234!
+superadmin   | SuperAdmin Seed    | +573000000003  | superadmin.seed@example.com    | Test1234!
+--------------------------------------------------------------------------------------------------
+
+Locales sembrados (todos `aprobado`, Florencia, Caquetá):
+- Complejo Deportivo Central (Propietario Seed) — Fútbol 5 + Voleibol
+- Cancha Sintética El Bosque (Propietario Seed) — Fútbol 7
+- Polideportivo Las Palmas (Propietario Seed) — Fútbol 11
+- Arena Voleibol Río Hacha (Marcela Vargas) — Voleibol
+- Cancha La Cascada (Marcela Vargas) — Fútbol 5
+
+Cada local tiene ≥1 servicio y 1 foto de ejemplo; cada cancha tiene 5 turnos sembrados para la
+fecha de hoy (08:00, 10:00, 14:00, 17:00, 19:00). Dos turnos quedan `reservado` con una reserva
+real (uno por cada propietario, con jugadores distintos) y uno queda `bloqueado` (motivo
+"Mantenimiento") — el resto queda `disponible`, para poder ver los 3 estados sin pasos manuales.
 
 Notas:
-- El usuario "propietario" ya existía en seed.ts desde la feature 001 (sistema de
-  reservas) y es dueño del local sembrado ("Complejo Deportivo Seed", aprobado, con
-  1 cancha de futbol_5 y turnos disponibles para hoy) — usarlo para probar el panel
-  Propietario con datos reales.
-- Los usuarios "jugador" y "superadmin" son nuevos: no existían como seed antes de
-  esta sesión (el jugador solo se creaba manualmente vía curl siguiendo
-  specs/001-sistema-reservas/quickstart.md, con otro teléfono: +573000000000, que
-  puede seguir existiendo en la base si se corrió ese paso alguna vez; y no había
-  ninguna forma de obtener un superadmin salvo insertarlo a mano).
-- Ya quedaron insertados en la base de datos de desarrollo actual (puerto 5401,
-  contenedor canchas_postgres) al momento de escribir este archivo — no hace falta
-  volver a correr el seed para tenerlos disponibles ahora mismo.
-- En una base de datos NUEVA (recién migrada, sin el propietario.seed previo),
-  `npm run db:seed` crea los 3 automáticamente en una sola corrida.
-- Si la base ya tiene un usuario con el teléfono +573000000001 (el propietario
-  original), volver a correr `npm run db:seed` fallará en ese insert por teléfono
-  duplicado (no tiene onConflictDoNothing) — es el comportamiento ya existente del
-  script, sin cambios de esta sesión.
+- Ya quedaron insertados en la base de datos de desarrollo actual (puerto 5401, contenedor
+  canchas_postgres) al momento de escribir este archivo — no hace falta volver a correr el seed
+  para tenerlos disponibles ahora mismo.
+- En una base de datos NUEVA (recién migrada), `npm run db:seed` crea todo lo anterior en una sola
+  corrida.
+- Si la base ya tiene alguno de estos teléfonos (de una corrida anterior), volver a correr
+  `npm run db:seed` fallará en ese insert por teléfono duplicado (no tiene onConflictDoNothing) —
+  es el comportamiento ya existente del script, sin cambios en 008-paridad-diseno-mockup.
 
 Seguridad:
 - Contraseña de un solo valor, hardcodeada a propósito — SOLO para entorno local de
   desarrollo. No usar este patrón ni estas cuentas en un entorno desplegado/real.
-- No commitear este archivo si en algún momento las contraseñas dejan de ser un
-  placeholder de desarrollo.
+- No commitear este archivo si en algún momento las contraseñas dejan de ser un placeholder de
+  desarrollo.

@@ -14,13 +14,19 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 > **Estado en una línea**: MVP (Jugador/Propietario/SuperAdmin) + Tailwind/NativeWind +
 > Swagger + Docker dev/prod + notificaciones automáticas por WhatsApp (Meta Cloud API) +
 > login móvil con sesión persistente + dashboard de métricas del Propietario + enlace
-> público/QR por local + bloqueo manual de turnos desde el panel, todo implementado — salvo
-> tres verificaciones manuales pendientes: el envío real a un WhatsApp (credenciales de Meta,
-> ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), el render de la
-> UI de login móvil en un dispositivo real (ver
-> [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)), y el hilo real de
+> público/QR por local + bloqueo manual de turnos desde el panel + suite de validación de UI con
+> mocks/Gherkin (27 escenarios, `specs/007-validacion-flujo-mocks/`) + paridad de diseño con el
+> prototipo interactivo (precio/checkout en mobile, sidebar y agenda visual en el panel
+> Propietario, datos semilla de Florencia, Caquetá — `specs/008-paridad-diseno-mockup/`), todo
+> implementado — salvo cuatro verificaciones manuales pendientes: el envío real a un WhatsApp
+> (credenciales de Meta, ver
+> [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), el render de la UI
+> móvil en un dispositivo real (ver
+> [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)), el hilo real de
 > atribución del enlace público vía deep link a la app móvil (ver
-> [Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
+> [Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)), y
+> la verificación visual de las pantallas mobile nuevas/editadas de `008` (mismo bloqueo de
+> entorno: sin simulador/dispositivo Expo disponible).
 
 ## Tecnologías
 
@@ -94,6 +100,11 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
       y métricas del enlace, atribución opcional de reservas (`specs/005-enlace-publico-qr/`)
 - [x] Listar canchas de un local propio y revertir un bloqueo manual de turno
       (`specs/006-bloqueo-turnos-panel/`)
+- [x] Búsqueda de canchas por texto libre (`q` en `GET /canchas/search`), campos de contacto de
+      un local (ciudad, WhatsApp directo, correo, Instagram, Facebook) editables vía
+      `PATCH /locales/:id` y visibles en el enlace público, y reservas propias con contacto del
+      jugador (`GET /reservas/me` y `GET /propietario/reservas`, nuevo) —
+      `specs/008-paridad-diseno-mockup/`
 
 ### Frontend Admin (Web)
 - [x] Landing SEO pública
@@ -108,6 +119,11 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
       WhatsApp (`specs/005-enlace-publico-qr/`)
 - [x] Panel SuperAdmin: locales pendientes, analíticas
 - [x] Retrofit a Tailwind CSS
+- [x] Panel Propietario con sidebar oscuro de navegación (reemplaza la barra superior),
+      "Gestión del local" para editar un local ya aprobado (nombre, dirección, ciudad, contacto),
+      agenda visual del dashboard (canchas × horas, bloqueo directo desde ahí), vista de
+      "Reservas" con contacto del jugador, y compartir directo + QR en SVG en "Enlace y QR"
+      (`specs/008-paridad-diseno-mockup/`)
 
 ### Mobile App (Jugador)
 - [x] Login y registro con sesión persistente (`expo-secure-store`, renovación automática de
@@ -117,6 +133,11 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 - [x] Detalle de local y selección de turno
 - [x] Confirmación de reserva + apertura de WhatsApp
 - [x] Retrofit a NativeWind
+- [x] Navegación por pestañas (Inicio/Buscar/Reservas/Perfil), pantallas "Mis reservas" y
+      "Perfil", búsqueda por texto y tarjetas de canchas cercanas en Explorar, fotos/precio/
+      selector de fecha en el detalle del local, resumen y desglose de precio antes de confirmar
+      una reserva, y selector de rol jugador/propietario al registrarse
+      (`specs/008-paridad-diseno-mockup/`)
 
 ### Integración WhatsApp
 - [x] Enlace `wa.me` pre-llenado (el jugador lo envía manualmente al confirmar) — sigue activo
@@ -134,8 +155,14 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 ### Testing
 - [x] Suite Jest + Supertest en `apps/backend` — 24 tests (auth, jugador, propietario,
       superadmin, throttler), contra base de datos real aislada
-- [ ] Tests de `apps/web` (Jest + React Testing Library)
-- [ ] Tests de `apps/mobile` (React Native Testing Library)
+- [x] Suite de validación de UI con mocks/Gherkin para `apps/web` (Playwright + `playwright-bdd`)
+      y `apps/mobile` (Jest + `jest-cucumber` + React Native Testing Library) — 27 escenarios,
+      datos simulados vía MSW en `packages/test-fixtures`, sin backend real ni emulador
+      (`specs/007-validacion-flujo-mocks/`). Complementa, no reemplaza, la verificación real
+      contra el backend levantado que exige el Principio III para features de negocio nuevas.
+- [x] Los 24 tests e2e de `apps/backend` verificados sin regresión tras la migración de esquema
+      y los endpoints nuevos/editados de `008-paridad-diseno-mockup` (`npm run test:e2e -w
+      apps/backend`), corriendo también la migración nueva contra `canchas_test_db`.
 
 ### Despliegue
 - [x] Imágenes Docker dev/prod para `apps/backend` y `apps/web` (multi-stage, puertos
@@ -268,16 +295,75 @@ bloquear→ver diferenciado→liberar funcionó de punta a punta en el panel de 
 `origenVisitaId` que la app enviaría, no con un deep link real ni un dispositivo/emulador (ver
 [Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
 
+Después se agregó un **suite de validación de UI con mocks y escenarios Gherkin**
+([spec.md](specs/007-validacion-flujo-mocks/spec.md) →
+[plan.md](specs/007-validacion-flujo-mocks/plan.md) →
+[tasks.md](specs/007-validacion-flujo-mocks/tasks.md)) para los 3 flujos end-to-end del MVP —
+Jugador (mobile), Propietario (web) y visitante público (web sin sesión) — sin necesitar Docker,
+Postgres ni el backend real levantado. Se agregó un paquete de workspace nuevo,
+`packages/test-fixtures`, con 35 fixtures (29 de `spec.md` §2 + 6 extensiones encontradas al
+implementar: `MOCK_LOGIN_OK_PROPIETARIO`/`_SUPERADMIN` para los escenarios de rol, y
+`MOCK_REFRESH_OK`/`_401` porque `apps/mobile/src/lib/api.ts` reintenta `/auth/refresh`
+automáticamente ante cualquier 401) validadas en runtime contra los esquemas Zod reales de
+`packages/shared-types`, servidas con [MSW](https://mswjs.io/) — `playwright-msw` en `apps/web`
+(Chromium real vía Playwright + `playwright-bdd`) y `msw/node` en `apps/mobile` (Jest +
+`jest-cucumber` + React Native Testing Library, renderizando `<App/>` completo, no pantallas
+sueltas). **27 escenarios verificados en verde** (9 mobile + 18 web) que cubren el camino feliz
+de los tres flujos más una batería de casos borde (desconexión, latencia simulada, doble-tap
+durante Loading, multi-tenant, condiciones de carrera, errores 4xx/5xx). Dos hallazgos reales de
+UX en código de producción, documentados pero no corregidos (fuera de alcance de una feature de
+solo-test): `apps/web/src/lib/api.ts` no extrae el detalle de un error de validación cuando
+`message` es un array (cae a un genérico `Error 400`), y la página pública de un local
+(`apps/web/src/app/local/[id]/page.tsx`) muestra "Local no encontrado" tanto ante un 404 real
+como ante cualquier error 5xx, sin distinguirlos. Varias fricciones de tooling reales debieron
+resolverse durante la implementación (documentadas en detalle en `tasks.md`): `msw@2.12+`
+depende de un paquete ESM-puro (`rettime`) incompatible con Jest bajo React Native — se fijó
+`msw` en `2.11.0` exacto en las tres apps; el `customExportConditions` del test environment de
+React Native bloquea `msw/node` y fuerza `@cucumber`/`uuid` a un build ESM, resuelto con
+`moduleNameMapper`/`transformIgnorePatterns` en `apps/mobile/e2e/jest.config.js`.
+
+Después se auditó **paridad de diseño con el prototipo interactivo**
+([spec.md](specs/008-paridad-diseno-mockup/spec.md) →
+[plan.md](specs/008-paridad-diseno-mockup/plan.md) →
+[tasks.md](specs/008-paridad-diseno-mockup/tasks.md)): se comparó línea por línea
+`docs/SpotBook_ Prototipo interactivo/SpotBook.dc.html` contra las 5 pantallas reales de
+`apps/mobile` y las 12 páginas reales de `apps/web`, y se cerraron 7 brechas priorizadas. En
+mobile: navegación por pestañas (Inicio/Buscar/Reservas/Perfil), pantallas nuevas "Mis reservas"
+(consume `GET /reservas/me`, ahora enriquecido con local/cancha/fecha/hora) y "Perfil", búsqueda
+de texto y tarjetas de canchas cercanas en Explorar, fotos/precio/selector de fecha en el detalle
+de un local (el precio nunca se mostraba antes, pese a existir en el modelo), resumen y desglose
+de valor antes de confirmar una reserva, y selector de rol al registrarse. En el panel Propietario:
+sidebar oscuro de navegación (reemplaza la barra superior), "Gestión del local" nueva para editar
+un local ya aprobado —incluye 5 campos de contacto nuevos en el esquema (ciudad, WhatsApp
+directo, correo, Instagram, Facebook)—, agenda visual del dashboard (canchas × horas, con bloqueo
+directo desde ahí reutilizando el modal ya existente, extraído a `components/BloqueoModal.tsx`
+para no duplicarlo), vista nueva "Reservas" con contacto del jugador
+(`GET /propietario/reservas`), y compartir directo + QR en SVG en "Enlace y QR". Y se reescribió
+`packages/database/src/seed.ts`: de 1 local en Bogotá a 5 locales aprobados en Florencia, Caquetá
+(la ciudad que el propio prototipo usa como ejemplo, con su coordenada real), repartidos entre 2
+propietarios, 6 canchas cubriendo los 4 deportes soportados, 30 turnos con los 3 estados
+representados, y 5 jugadores nuevos. Verificado esta sesión de punta a punta con datos reales:
+seed corrido sobre una base recién migrada y confirmado por SQL (5/5/6/30 según lo esperado);
+edición de un local reflejada en su página pública real; agenda del dashboard mostrando los 3
+estados y bloqueando un turno libre en vivo; el endpoint nuevo de reservas con contacto probado
+con `curl` y en el navegador, incluyendo el `403` de aislamiento entre los dos propietarios
+sembrados; los 24 tests e2e de backend sin regresión (requirió migrar también `canchas_test_db`).
+**No verificado**: el render visual de las pantallas mobile nuevas/editadas — mismo bloqueo de
+entorno que `003-login-movil` (sin simulador/dispositivo Expo disponible); se verificó en su
+lugar por `tsc` limpio y por los datos reales que cada pantalla consume vía `curl`.
+
 **En progreso / próximo**: verificación en vivo del envío de WhatsApp contra un número real de
 Meta (ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), verificación
-visual del login móvil con Expo Go o un emulador (ver
+visual del login móvil y de las pantallas nuevas de `008` con Expo Go o un emulador (ver
 [Próxima sesión](#próxima-sesión-verificar-el-login-móvil-con-expo-go)), y verificación del
 deep link real de atribución del enlace público (ver
 [Próxima sesión](#próxima-sesión-verificar-la-atribución-del-enlace-público-vía-deep-link)).
 
-**Sin empezar**: tests de `apps/web`/`apps/mobile`, CI/CD, hosting real (elegir dónde correr
-las imágenes Docker o usar Vercel/Render/Supabase), número de WhatsApp dedicado de producción,
-y publicación en tiendas.
+**Sin empezar**: tests de integración reales contra el backend levantado para `apps/web`/
+`apps/mobile` (la suite nueva de `007-validacion-flujo-mocks` es de UI aislada con datos
+simulados, un complemento — no un sustituto, ver Principio III), CI/CD, hosting real (elegir
+dónde correr las imágenes Docker o usar Vercel/Render/Supabase), número de WhatsApp dedicado de
+producción, y publicación en tiendas.
 
 ## Próxima sesión: verificar el envío real de WhatsApp
 

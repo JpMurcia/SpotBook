@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
+import type { Usuario } from '@spotbook/shared-types';
 import { api, setAccessToken, setRefreshToken } from '../lib/api';
 import * as session from '../lib/session';
 
@@ -7,7 +8,7 @@ export default function LoginScreen({
   onLoginExitoso,
   onIrARegistro,
 }: {
-  onLoginExitoso: () => void;
+  onLoginExitoso: (usuario: Usuario) => void;
   onIrARegistro: () => void;
 }) {
   const [identificador, setIdentificador] = useState('');
@@ -25,8 +26,9 @@ export default function LoginScreen({
       await session.guardarSesion({
         accessToken: respuesta.accessToken,
         refreshToken: respuesta.refreshToken,
+        usuario: respuesta.usuario,
       });
-      onLoginExitoso();
+      onLoginExitoso(respuesta.usuario);
     } catch {
       setError('No pudimos iniciar sesión. Verifica tus datos e intenta de nuevo.');
     } finally {

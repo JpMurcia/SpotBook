@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EstadoReserva, EstadoSolicitudCancelacion } from './enums';
+import { EstadoReserva, EstadoSolicitudCancelacion, TipoDeporte } from './enums';
 
 export const Reserva = z.object({
   id: z.string().uuid(),
@@ -9,6 +9,26 @@ export const Reserva = z.object({
   createdAt: z.coerce.date(),
 });
 export type Reserva = z.infer<typeof Reserva>;
+
+/** Reserva propia (vista del jugador) con los datos de local/cancha/turno ya resueltos, para no
+ * forzar un segundo viaje al backend por cada fila de "Mis reservas" (008, US2). */
+export const ReservaConDetalle = Reserva.extend({
+  localNombre: z.string(),
+  tipoDeporte: TipoDeporte,
+  fecha: z.string(),
+  horaInicio: z.string(),
+});
+export type ReservaConDetalle = z.infer<typeof ReservaConDetalle>;
+
+/** Reserva de un local propio (vista del propietario) con el contacto del jugador que la hizo —
+ * mismos datos que ya recibe hoy por WhatsApp al confirmarse (008, US6). */
+export const ReservaConContacto = ReservaConDetalle.extend({
+  localId: z.string().uuid(),
+  canchaId: z.string().uuid(),
+  jugadorNombre: z.string(),
+  jugadorTelefono: z.string(),
+});
+export type ReservaConContacto = z.infer<typeof ReservaConContacto>;
 
 export const CrearReservaInput = z.object({
   turnoId: z.string().uuid(),

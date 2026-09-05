@@ -39,11 +39,18 @@ export class LocalesService {
       id: local.id,
       nombre: local.nombre,
       direccionTexto: local.direccionTexto,
+      ciudad: local.ciudad,
+      correoContacto: local.correoContacto,
+      instagram: local.instagram,
+      facebook: local.facebook,
       fotos,
       servicios: serviciosLocal.map((s) => s.nombre),
       canchas: canchasLocal,
+      // Si el propietario cargó un WhatsApp directo del local (US3), se usa ese; si no, se sigue
+      // derivando del teléfono de su cuenta como hasta ahora (FR-013, sin cambio de comportamiento
+      // para locales que no lo hayan definido).
       whatsappContacto: buildWhatsappContactoLink({
-        telefonoPropietario: propietario.telefono,
+        telefonoPropietario: local.whatsappDirecto ?? propietario.telefono,
         nombreLocal: local.nombre,
       }),
     };

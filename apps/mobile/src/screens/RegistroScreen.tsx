@@ -1,20 +1,29 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import type { ComponentProps } from 'react';
+import type { RegisterInput, Usuario } from '@spotbook/shared-types';
 import { api, ApiError, setAccessToken, setRefreshToken } from '../lib/api';
 import * as session from '../lib/session';
+
+type RolRegistro = RegisterInput['rol'];
+
+const ROLES: { valor: RolRegistro; label: string }[] = [
+  { valor: 'jugador', label: 'Jugador' },
+  { valor: 'propietario', label: 'Propietario de un local' },
+];
 
 export default function RegistroScreen({
   onRegistroExitoso,
   onVolver,
 }: {
-  onRegistroExitoso: () => void;
+  onRegistroExitoso: (usuario: Usuario) => void;
   onVolver: () => void;
 }) {
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rol, setRol] = useState<RolRegistro>('jugador');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,15 +36,16 @@ export default function RegistroScreen({
         telefono,
         email: email.trim() ? email.trim() : undefined,
         password,
-        rol: 'jugador',
+        rol,
       });
       setAccessToken(respuesta.accessToken);
       setRefreshToken(respuesta.refreshToken);
       await session.guardarSesion({
         accessToken: respuesta.accessToken,
         refreshToken: respuesta.refreshToken,
+        usuario: respuesta.usuario,
       });
-      onRegistroExitoso();
+      onRegistroExitoso(respuesta.usuario);
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 409
@@ -59,6 +69,27 @@ export default function RegistroScreen({
       <Text className="text-xs text-ink-subtle">Regístrate para reservar canchas.</Text>
 
       <View className="mt-6">
+        <Text className="text-xs font-bold uppercase tracking-wide text-ink-subtle">
+          Quiero registrarme como
+        </Text>
+        <View className="mt-1.5 flex-row gap-2">
+          {ROLES.map((opcion) => (
+            <Pressable
+              key={opcion.valor}
+              onPress={() => setRol(opcion.valor)}
+              className={`flex-1 items-center rounded-2xl border px-3 py-3 ${
+                rol === opcion.valor ? 'border-brand bg-brand/15' : 'border-white/10 bg-white/5'
+              }`}
+            >
+              <Text
+                className={`text-xs font-bold ${rol === opcion.valor ? 'text-brand' : 'text-ink-subtle'}`}
+              >
+                {opcion.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
         <Campo label="Nombre" value={nombre} onChangeText={setNombre} placeholder="Tu nombre completo" />
         <Campo
           label="Teléfono"
