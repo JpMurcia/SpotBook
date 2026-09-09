@@ -94,13 +94,13 @@ const LOCALES_SEED: LocalSeed[] = [
   },
 ];
 
-const HORAS_TURNO = [
-  { horaInicio: '08:00', duracionMinutos: 60 },
-  { horaInicio: '10:00', duracionMinutos: 60 },
-  { horaInicio: '14:00', duracionMinutos: 90 },
-  { horaInicio: '17:00', duracionMinutos: 60 },
-  { horaInicio: '19:00', duracionMinutos: 60 },
-] as const;
+// Agenda amplia (06:00-22:00 cada hora) en vez de solo 5 slots puntuales del día — la misma
+// franja que ahora también se puede generar bajo demanda vía `POST .../turnos/generar`
+// (propietario y superadmin), para que el seed refleje una jornada real de un local.
+const HORAS_TURNO = Array.from({ length: 16 }, (_, i) => ({
+  horaInicio: `${String(6 + i).padStart(2, '0')}:00`,
+  duracionMinutos: 60 as const,
+}));
 
 async function main() {
   const client = postgres(connectionString);

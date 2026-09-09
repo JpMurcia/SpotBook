@@ -1,8 +1,9 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { turnos, type Db } from '@spotbook/database';
-import type { BloquearTurnoInput } from '@spotbook/shared-types';
+import type { BloquearTurnoInput, GenerarTurnosInput } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
+import { generarSlotsTurnos } from '../common/generar-turnos.util';
 import { CanchasService } from './canchas.service';
 
 @Injectable()
@@ -11,6 +12,14 @@ export class TurnosService {
     @Inject(DB) private readonly db: Db,
     private readonly canchasService: CanchasService,
   ) {}
+
+  /** Amplía la agenda de una cancha propia generando los turnos "disponible" que falten en un
+   * rango horario (ej. 06:00-22:00 cada 60 min) — sin esto, la única agenda posible es la que
+   * dejó el seed inicial. */
+  async generar(propietarioId: string, canchaId: string, input: GenerarTurnosInput) {
+    await this.canchasService.obtenerYValidar(canchaId, propietarioId);
+    return generarSlotsTurnos(this.db, canchaId, input);
+  }
 
   async bloquear(propietarioId: string, canchaId: string, input: BloquearTurnoInput) {
     await this.canchasService.obtenerYValidar(canchaId, propietarioId);

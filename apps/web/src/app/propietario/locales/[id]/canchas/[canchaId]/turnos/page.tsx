@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { BloqueoModal } from '@/components/BloqueoModal';
+import { GenerarTurnosForm } from '@/components/GenerarTurnosForm';
 
 interface Turno {
   id: string;
@@ -103,10 +104,22 @@ export default function TurnosDeCanchaPage() {
       </div>
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+
+      <div className="mt-6">
+        <GenerarTurnosForm
+          onGenerar={async (input) => {
+            await api.generarTurnos(params.canchaId, { fecha, ...input });
+            cargarTurnos();
+          }}
+        />
+      </div>
+
       {cargando && <p className="mt-6 text-sm text-ink-muted">Cargando...</p>}
 
       {!cargando && turnos.length === 0 && (
-        <p className="mt-6 text-sm text-ink-muted">No hay turnos configurados para esta fecha.</p>
+        <p className="mt-6 text-sm text-ink-muted">
+          No hay turnos configurados para esta fecha — usa &ldquo;Ampliar agenda&rdquo; arriba para crearlos.
+        </p>
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">

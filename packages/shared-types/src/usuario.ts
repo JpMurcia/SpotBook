@@ -11,6 +11,14 @@ export const Usuario = z.object({
 });
 export type Usuario = z.infer<typeof Usuario>;
 
+/** Propietario con conteos agregados, para el panel SuperAdmin (control de propietarios). */
+export const PropietarioConResumen = Usuario.extend({
+  totalLocales: z.number().int().nonnegative(),
+  totalCanchas: z.number().int().nonnegative(),
+  totalReservas: z.number().int().nonnegative(),
+});
+export type PropietarioConResumen = z.infer<typeof PropietarioConResumen>;
+
 export const RegisterInput = z.object({
   nombre: z.string().min(1),
   telefono: z.string().min(7),

@@ -1,12 +1,13 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
-import { locales, type Db } from '@spotbook/database';
+import { and, eq, sql } from 'drizzle-orm';
+import { canchas, locales, usuarios, type Db } from '@spotbook/database';
 import type { EstadoAprobacionLocal } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
 
 const PROYECCION = {
   id: locales.id,
   propietarioId: locales.propietarioId,
+  propietarioNombre: usuarios.nombre,
   nombre: locales.nombre,
   direccionTexto: locales.direccionTexto,
   estadoAprobacion: locales.estadoAprobacion,
@@ -23,12 +24,30 @@ function normalizar(fila: Record<string, unknown>) {
 export class LocalesService {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async listar(estado?: EstadoAprobacionLocal) {
+  /** Locales de cualquier propietario, opcionalmente filtrados por estado y/o propietario — a
+   * diferencia del panel Propietario, que solo ve lo propio. Sin `estado`, trae todos (no solo
+   * los pendientes), para que el SuperAdmin pueda auditar la plataforma completa. */
+  async listar(estado?: EstadoAprobacionLocal, propietarioId?: string) {
     const filas = await this.db
       .select(PROYECCION)
       .from(locales)
-      .where(eq(locales.estadoAprobacion, estado ?? 'pendiente'));
+      .innerJoin(usuarios, eq(locales.propietarioId, usuarios.id))
+      .where(
+        and(
+          estado ? eq(locales.estadoAprobacion, estado) : undefined,
+          propietarioId ? eq(locales.propietarioId, propietarioId) : undefined,
+        ),
+      )
+      .orderBy(locales.createdAt);
     return filas.map(normalizar);
+  }
+
+  /** Canchas de un local de cualquier propietario — equivalente admin de
+   * `GET /locales/:id/canchas` del propietario, sin el chequeo de dueño. */
+  async canchasDeLocal(localId: string) {
+    const [local] = await this.db.select().from(locales).where(eq(locales.id, localId)).limit(1);
+    if (!local) throw new NotFoundException('Local no encontrado');
+    return this.db.select().from(canchas).where(eq(canchas.localId, localId));
   }
 
   async resolverAprobacion(localId: string, estado: 'aprobado' | 'rechazado') {
@@ -43,6 +62,7 @@ export class LocalesService {
     const [actualizado] = await this.db
       .select(PROYECCION)
       .from(locales)
+      .innerJoin(usuarios, eq(locales.propietarioId, usuarios.id))
       .where(eq(locales.id, localId))
       .limit(1);
     return normalizar(actualizado);

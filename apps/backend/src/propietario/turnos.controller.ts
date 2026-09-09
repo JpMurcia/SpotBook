@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { BloquearTurnoInput, Turno } from '@spotbook/shared-types';
+import { BloquearTurnoInput, GenerarTurnosInput, Turno } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -22,6 +22,25 @@ interface AuthedRequest extends Request {
 @Roles('propietario')
 export class TurnosController {
   constructor(private readonly turnosService: TurnosService) {}
+
+  @Post(':id/turnos/generar')
+  @ApiOperation({
+    summary: 'Generar los turnos disponibles que falten en un rango horario de un día (agenda ampliada)',
+  })
+  @ApiParam({ name: 'id', description: 'ID de la cancha' })
+  @ApiBody({ schema: zodSchema(GenerarTurnosInput) })
+  @ApiResponse({
+    status: 201,
+    description: 'Turnos del día tras generar (incluye los ya existentes)',
+    schema: { type: 'array', items: zodSchema(Turno) },
+  })
+  generar(
+    @Req() req: AuthedRequest,
+    @Param('id') canchaId: string,
+    @Body(new ZodValidationPipe(GenerarTurnosInput)) body: GenerarTurnosInput,
+  ) {
+    return this.turnosService.generar(req.user.sub, canchaId, body);
+  }
 
   @Post(':id/turnos/bloqueo')
   @ApiOperation({ summary: 'Bloquear manualmente un turno (mantenimiento, reserva presencial)' })

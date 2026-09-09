@@ -107,16 +107,74 @@ export const api = {
   resolverSolicitud: (id: string, estado: 'aprobada' | 'rechazada') =>
     request(`/solicitudes-cancelacion/${id}`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
 
-  adminLocalesPendientes: () =>
-    request<
-      { id: string; nombre: string; direccionTexto: string; lat: number; lng: number; createdAt: string }[]
-    >('/admin/locales?estado=pendiente'),
+  adminLocales: (params?: { estado?: string; propietarioId?: string }) => {
+    const q = new URLSearchParams();
+    if (params?.estado) q.set('estado', params.estado);
+    if (params?.propietarioId) q.set('propietarioId', params.propietarioId);
+    const qs = q.toString();
+    return request<
+      {
+        id: string;
+        propietarioId: string;
+        propietarioNombre: string;
+        nombre: string;
+        direccionTexto: string;
+        estadoAprobacion: string;
+        lat: number;
+        lng: number;
+        createdAt: string;
+      }[]
+    >(`/admin/locales${qs ? `?${qs}` : ''}`);
+  },
   adminResolverAprobacion: (id: string, estado: 'aprobado' | 'rechazado') =>
     request(`/admin/locales/${id}/aprobacion`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
+  adminCanchasDeLocal: (localId: string) =>
+    request<
+      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[]
+    >(`/admin/locales/${localId}/canchas`),
   adminAnaliticas: () =>
     request<{ totalReservas: number; localesActivos: number; localesPendientes: number }>(
       '/admin/analiticas',
     ),
+  adminPropietarios: () =>
+    request<
+      {
+        id: string;
+        nombre: string;
+        telefono: string;
+        email: string | null;
+        createdAt: string;
+        totalLocales: number;
+        totalCanchas: number;
+        totalReservas: number;
+      }[]
+    >('/admin/propietarios'),
+  adminReservas: (propietarioId?: string) =>
+    request<
+      {
+        id: string;
+        estado: string;
+        fecha: string;
+        horaInicio: string;
+        localId: string;
+        localNombre: string;
+        tipoDeporte: string;
+        jugadorNombre: string;
+        jugadorTelefono: string;
+        propietarioId: string;
+        propietarioNombre: string;
+      }[]
+    >(`/admin/reservas${propietarioId ? `?propietarioId=${propietarioId}` : ''}`),
+  adminGenerarTurnos: (
+    canchaId: string,
+    input: { fecha: string; horaInicio: string; horaFin: string; duracionMinutos: number },
+  ) => request(`/admin/canchas/${canchaId}/turnos/generar`, { method: 'POST', body: JSON.stringify(input) }),
+  adminBloquearTurno: (
+    canchaId: string,
+    input: { fecha: string; horaInicio: string; duracionMinutos: number; motivo?: string },
+  ) => request(`/admin/canchas/${canchaId}/turnos/bloqueo`, { method: 'POST', body: JSON.stringify(input) }),
+  adminLiberarTurno: (canchaId: string, turnoId: string) =>
+    request(`/admin/canchas/${canchaId}/turnos/${turnoId}/bloqueo`, { method: 'DELETE' }),
 
   canchasPorLocal: (localId: string) =>
     request<
@@ -126,6 +184,10 @@ export const api = {
     request<
       { id: string; horaInicio: string; duracionMinutos: number; estado: string; motivoBloqueo: string | null }[]
     >(`/canchas/${canchaId}/turnos?fecha=${fecha}`),
+  generarTurnos: (
+    canchaId: string,
+    input: { fecha: string; horaInicio: string; horaFin: string; duracionMinutos: number },
+  ) => request(`/canchas/${canchaId}/turnos/generar`, { method: 'POST', body: JSON.stringify(input) }),
   bloquearTurno: (
     canchaId: string,
     input: { fecha: string; horaInicio: string; duracionMinutos: number; motivo?: string },

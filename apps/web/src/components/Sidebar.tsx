@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const NAV_ITEMS = [
-  { href: '/propietario/dashboard', icon: '📊', label: 'Dashboard' },
-  { href: '/propietario/locales', icon: '🏟️', label: 'Mis locales' },
-  { href: '/propietario/reservas', icon: '💬', label: 'Reservas' },
-  { href: '/propietario/solicitudes', icon: '📋', label: 'Solicitudes' },
-];
+export interface NavItem {
+  href: string;
+  icon: string;
+  label: string;
+}
 
-export function Sidebar() {
+export function Sidebar({ items, subtitle }: { items: NavItem[]; subtitle: string }) {
   const pathname = usePathname();
 
   return (
@@ -21,12 +20,12 @@ export function Sidebar() {
         </span>
         <span className="leading-tight">
           <span className="block text-base font-extrabold text-white">SpotBook</span>
-          <span className="block text-[10px] font-bold tracking-wider text-brand">PANEL PROPIETARIO</span>
+          <span className="block text-[10px] font-bold tracking-wider text-brand">{subtitle}</span>
         </span>
       </Link>
 
       <nav className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const activo = pathname?.startsWith(item.href);
           return (
             <Link

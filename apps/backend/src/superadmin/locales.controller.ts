@@ -20,11 +20,22 @@ export class LocalesController {
   constructor(private readonly localesService: LocalesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Listar locales, opcionalmente filtrados por estado de aprobación' })
+  @ApiOperation({
+    summary:
+      'Listar locales de cualquier propietario, opcionalmente filtrados por estado de aprobación y/o propietario (sin filtro, trae todos)',
+  })
   @ApiQuery({ name: 'estado', required: false, enum: ['pendiente', 'aprobado', 'rechazado'] })
+  @ApiQuery({ name: 'propietarioId', required: false })
   @ApiResponse({ status: 200, description: 'Locales', schema: { type: 'array', items: zodSchema(Local) } })
-  listar(@Query('estado') estado?: EstadoAprobacionLocal) {
-    return this.localesService.listar(estado);
+  listar(@Query('estado') estado?: EstadoAprobacionLocal, @Query('propietarioId') propietarioId?: string) {
+    return this.localesService.listar(estado, propietarioId);
+  }
+
+  @Get(':id/canchas')
+  @ApiOperation({ summary: 'Listar las canchas de cualquier local (sin restricción de dueño)' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  canchasDeLocal(@Param('id') id: string) {
+    return this.localesService.canchasDeLocal(id);
   }
 
   @Patch(':id/aprobacion')

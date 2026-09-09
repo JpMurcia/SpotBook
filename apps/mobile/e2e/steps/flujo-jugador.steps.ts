@@ -35,12 +35,16 @@ async function iniciarSesionDesdeLogin() {
   fireEvent.changeText(screen.getByPlaceholderText('+57 300 000 0000'), '+573000000001');
   fireEvent.changeText(screen.getByPlaceholderText('••••••••'), 'password123');
   fireEvent.press(screen.getByText('Iniciar sesión'));
-  await waitFor(() => screen.getByText('Explorar canchas'));
+  // MapaScreen dispara la búsqueda con un debounce de 300ms (008) — hay que esperar a que la
+  // tarjeta de la cancha aparezca, no solo el título estático "Canchas cerca de ti", que se monta
+  // de inmediato incluso con la lista todavía vacía. "Cancha El Bosque" aparece dos veces desde
+  // 008 (el Marker del mapa y la tarjeta de la lista debajo) — getAllByText en vez de getByText.
+  await waitFor(() => screen.getAllByText('Cancha El Bosque'));
 }
 
 async function irADetalleDelLocal() {
-  fireEvent.press(screen.getByText('Cancha El Bosque'));
-  await waitFor(() => screen.getByText('Turnos disponibles hoy (' + new Date().toISOString().slice(0, 10) + '):'));
+  fireEvent.press(screen.getAllByText('Cancha El Bosque')[0]);
+  await waitFor(() => screen.getByText('Turnos disponibles · Fútbol 5'));
 }
 
 defineFeature(feature, (test) => {
@@ -68,7 +72,7 @@ defineFeature(feature, (test) => {
     });
 
     and('al resolver la promesa se navega a la pantalla A3 Mapa', async () => {
-      await waitFor(() => screen.getByText('Explorar canchas'));
+      await waitFor(() => screen.getByText('Canchas cerca de ti'));
     });
 
     and(
@@ -130,15 +134,17 @@ defineFeature(feature, (test) => {
     });
 
     and('ya se ve un Marker para "Cancha El Bosque"', () => {
-      expect(screen.getByText('Cancha El Bosque')).toBeTruthy();
+      expect(screen.getAllByText('Cancha El Bosque').length).toBeGreaterThan(0);
     });
 
     when('la jugadora toca el chip "futbol_5"', () => {
-      fireEvent.press(screen.getByText('futbol_5'));
+      // "Fútbol 5" también aparece como badge en la tarjeta de resultado (008) — el chip de
+      // filtro es el primero en el árbol (se renderiza antes que la lista de resultados).
+      fireEvent.press(screen.getAllByText('Fútbol 5')[0]);
     });
 
     then('se dispara una nueva llamada a GET /canchas/search con deporte=futbol_5', async () => {
-      await waitFor(() => screen.getByText('Cancha El Bosque'));
+      await waitFor(() => screen.getAllByText('Cancha El Bosque'));
     });
 
     and('mientras la respuesta está pendiente se muestra el overlay de Loading sobre el mapa', () => {
@@ -149,7 +155,7 @@ defineFeature(feature, (test) => {
     });
 
     and('al resolver, el mapa muestra un Marker por cada cancha de MOCK_BUSCAR_CANCHAS_OK', () => {
-      expect(screen.getByText('Cancha El Bosque')).toBeTruthy();
+      expect(screen.getAllByText('Cancha El Bosque').length).toBeGreaterThan(0);
     });
   });
 
@@ -175,7 +181,7 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora toca el Marker de "Cancha El Bosque"', () => {
-      fireEvent.press(screen.getByText('Cancha El Bosque'));
+      fireEvent.press(screen.getAllByText('Cancha El Bosque')[0]);
     });
 
     then('se navega a la pantalla A4 Detalle de Local', async () => {
@@ -207,11 +213,11 @@ defineFeature(feature, (test) => {
 
     when('la jugadora toca ese turno y luego toca "Confirmar" en A5', () => {
       fireEvent.press(screen.getByText('08:00:00 (60 min)'));
-      fireEvent.press(screen.getByText('Confirmar'));
+      fireEvent.press(screen.getByText('Confirmar y enviar por WhatsApp'));
     });
 
     then('se muestra el estado Loading (ActivityIndicator en lugar del botón "Confirmar")', () => {
-      expect(screen.queryByText('Confirmar')).toBeNull();
+      expect(screen.queryByText('Confirmar y enviar por WhatsApp')).toBeNull();
     });
 
     and(
@@ -245,7 +251,7 @@ defineFeature(feature, (test) => {
       await iniciarSesionDesdeLogin();
       await irADetalleDelLocal();
       fireEvent.press(screen.getByText('08:00:00 (60 min)'));
-      await waitFor(() => screen.getByText('Confirmar reserva'));
+      await waitFor(() => screen.getByText('Resumen de reserva'));
     });
 
     and('POST /reservas responde MOCK_CREAR_RESERVA_409', () => {
@@ -253,7 +259,7 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora toca "Confirmar"', () => {
-      fireEvent.press(screen.getByText('Confirmar'));
+      fireEvent.press(screen.getByText('Confirmar y enviar por WhatsApp'));
     });
 
     then('se muestra el mensaje de error de MOCK_CREAR_RESERVA_409 bajo el título', async () => {
@@ -261,7 +267,7 @@ defineFeature(feature, (test) => {
     });
 
     and('la pantalla permanece en A5, sin navegar', () => {
-      expect(screen.getByText('Confirmar reserva')).toBeTruthy();
+      expect(screen.getByText('Resumen de reserva')).toBeTruthy();
     });
   });
 
@@ -278,7 +284,7 @@ defineFeature(feature, (test) => {
       await iniciarSesionDesdeLogin();
       await irADetalleDelLocal();
       fireEvent.press(screen.getByText('08:00:00 (60 min)'));
-      await waitFor(() => screen.getByText('Confirmar reserva'));
+      await waitFor(() => screen.getByText('Resumen de reserva'));
     });
 
     and('POST /reservas responde MOCK_CREAR_RESERVA_401', () => {
@@ -292,7 +298,7 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora toca "Confirmar"', () => {
-      fireEvent.press(screen.getByText('Confirmar'));
+      fireEvent.press(screen.getByText('Confirmar y enviar por WhatsApp'));
     });
 
     then('no se muestra ningún mensaje de error genérico', async () => {
@@ -323,13 +329,13 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora toca el chip "futbol_7"', () => {
-      fireEvent.press(screen.getByText('futbol_7'));
+      fireEvent.press(screen.getByText('Fútbol 7'));
     });
 
     then(
       'la pantalla completa del mapa (incluyendo los chips de filtro) se reemplaza por un texto de error, sin que la app se caiga',
       async () => {
-        await waitFor(() => expect(screen.queryByText('futbol_7')).toBeNull());
+        await waitFor(() => expect(screen.queryByText('Fútbol 7')).toBeNull());
         expect(screen.queryByText('Cancha El Bosque')).toBeNull();
       },
     );
@@ -356,7 +362,7 @@ defineFeature(feature, (test) => {
       await iniciarSesionDesdeLogin();
       await irADetalleDelLocal();
       fireEvent.press(screen.getByText('08:00:00 (60 min)'));
-      await waitFor(() => screen.getByText('Confirmar reserva'));
+      await waitFor(() => screen.getByText('Resumen de reserva'));
     });
 
     and('POST /reservas responde MOCK_CREAR_RESERVA_OK con una latencia de 300ms', () => {
@@ -369,14 +375,14 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora toca "Confirmar" y el botón desaparece durante el Loading', () => {
-      fireEvent.press(screen.getByText('Confirmar'));
-      expect(screen.queryByText('Confirmar')).toBeNull();
+      fireEvent.press(screen.getByText('Confirmar y enviar por WhatsApp'));
+      expect(screen.queryByText('Confirmar y enviar por WhatsApp')).toBeNull();
     });
 
     then('no es posible volver a tocar "Confirmar" mientras la primera solicitud sigue pendiente', () => {
       // El botón ya no existe en el árbol (reemplazado por el ActivityIndicator) — no hay forma
       // de disparar una segunda pulsación real; se confirma la ausencia del control.
-      expect(screen.queryByText('Confirmar')).toBeNull();
+      expect(screen.queryByText('Confirmar y enviar por WhatsApp')).toBeNull();
     });
 
     and('al resolver, se registra una única llamada a POST /reservas', async () => {

@@ -17,7 +17,10 @@ en qué estado está cada pieza ahora mismo. Para el diseño técnico ver
 > público/QR por local + bloqueo manual de turnos desde el panel + suite de validación de UI con
 > mocks/Gherkin (27 escenarios, `specs/007-validacion-flujo-mocks/`) + paridad de diseño con el
 > prototipo interactivo (precio/checkout en mobile, sidebar y agenda visual en el panel
-> Propietario, datos semilla de Florencia, Caquetá — `specs/008-paridad-diseno-mockup/`), todo
+> Propietario, datos semilla de Florencia, Caquetá — `specs/008-paridad-diseno-mockup/`) +
+> panel SuperAdmin con paridad de menú frente al de Propietario (Propietarios/Locales/Reservas,
+> control de la agenda de cualquier propietario) y agenda ampliada y configurable (rango horario
+> generable bajo demanda, ya no solo los 5 turnos puntuales del seed inicial), todo
 > implementado — salvo cuatro verificaciones manuales pendientes: el envío real a un WhatsApp
 > (credenciales de Meta, ver
 > [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), el render de la UI
@@ -105,6 +108,15 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
       `PATCH /locales/:id` y visibles en el enlace público, y reservas propias con contacto del
       jugador (`GET /reservas/me` y `GET /propietario/reservas`, nuevo) —
       `specs/008-paridad-diseno-mockup/`
+- [x] Agenda ampliada y configurable: `POST /canchas/:id/turnos/generar` (propietario) genera los
+      turnos "disponible" que falten en un rango horario de un día (ej. 06:00-22:00 cada 60 min),
+      en vez de depender solo de los slots puntuales que deja el seed
+- [x] Endpoints SuperAdmin nuevos, con paridad y más control que el panel Propietario:
+      `GET /admin/propietarios` (conteos de locales/canchas/reservas por propietario),
+      `GET /admin/locales` sin filtro (antes solo pendientes) más `propietarioId`,
+      `GET /admin/locales/:id/canchas`, `GET /admin/reservas` (global, con propietario) y
+      `POST/DELETE /admin/canchas/:id/turnos/...` (generar/bloquear/liberar la agenda de
+      cualquier cancha de cualquier propietario, sin el aislamiento por dueño del propietario)
 
 ### Frontend Admin (Web)
 - [x] Landing SEO pública
@@ -124,6 +136,14 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
       agenda visual del dashboard (canchas × horas, bloqueo directo desde ahí), vista de
       "Reservas" con contacto del jugador, y compartir directo + QR en SVG en "Enlace y QR"
       (`specs/008-paridad-diseno-mockup/`)
+- [x] Panel SuperAdmin con paridad de menú frente al Propietario (mismo sidebar oscuro
+      reutilizado vía `<Sidebar items subtitle>`) y más: "Propietarios" (lista con conteos y
+      botón "Gestionar" hacia sus locales/agenda), "Locales" con pestañas de estado
+      (pendientes/aprobados/rechazados/todos) y el nombre del propietario dueño, "Reservas"
+      globales de todos los propietarios, y una agenda por propietario (mismo componente
+      `<AgendaGrid>` del dashboard Propietario, reutilizado) con bloqueo/liberación y "Ampliar
+      agenda" para cualquier cancha de cualquier propietario — antes el panel SuperAdmin solo
+      tenía 2 pantallas (locales pendientes y analíticas)
 
 ### Mobile App (Jugador)
 - [x] Login y registro con sesión persistente (`expo-secure-store`, renovación automática de
@@ -351,6 +371,36 @@ sembrados; los 24 tests e2e de backend sin regresión (requirió migrar también
 **No verificado**: el render visual de las pantallas mobile nuevas/editadas — mismo bloqueo de
 entorno que `003-login-movil` (sin simulador/dispositivo Expo disponible); se verificó en su
 lugar por `tsc` limpio y por los datos reales que cada pantalla consume vía `curl`.
+
+Después, a partir de feedback directo sobre el panel SuperAdmin (muy pocas pantallas frente al
+Propietario, y una agenda fija de solo 5 turnos puntuales por día), se ampliaron ambos: **agenda
+configurable** — `POST /canchas/:id/turnos/generar` (propietario) y su equivalente sin dueño
+`POST /admin/canchas/:id/turnos/generar` (superadmin) generan los turnos "disponible" que falten
+en un rango horario (ej. 06:00-22:00 cada 60 min) reutilizando un helper común
+(`generar-turnos.util.ts`), con un control "Ampliar agenda" nuevo tanto en la vista de turnos de
+una cancha del Propietario como en la agenda del SuperAdmin; y **paridad + más control del
+SuperAdmin** — reutiliza el mismo `<Sidebar>` oscuro del Propietario (generalizado a recibir
+`items`/`subtitle` en vez de tener uno fijo por rol) y gana "Propietarios" (lista con conteos de
+locales/canchas/reservas y acceso a gestionar la agenda de cualquiera), "Locales" con pestañas de
+estado y el propietario dueño visible, y "Reservas" globales de todos los propietarios — antes
+solo tenía "Locales pendientes" y "Analíticas". Se aprovechó para extraer a `<AgendaGrid>` la
+grilla canchas×horas que antes vivía solo en el dashboard del Propietario, ahora compartida con
+la vista de agenda por propietario del SuperAdmin (Principio VI). También se amplió el propio
+seed: de 5 turnos puntuales por cancha a una jornada completa de 16 (06:00-21:00 cada hora), para
+que la agenda por defecto ya luzca amplia sin necesitar generar nada. **Verificado esta sesión**:
+`tsc`/`eslint` limpios en los archivos nuevos/editados, los 24 tests e2e de backend en verde
+—incluyendo un bug real encontrado y corregido en el proceso: `resolverAprobacion` del SuperAdmin
+dejó de traer `propietarioNombre` (join nuevo agregado a `listar()` pero no a esa consulta),
+causando un 500 real al aprobar un local, capturado por el test e2e existente antes de tocar el
+navegador—; y en el navegador real, con Postgres real: login como SuperAdmin, las 4 secciones
+nuevas del sidebar, aprobar/filtrar locales por estado, entrar a un propietario y bloquear +
+liberar un turno de su agenda, generar turnos fuera de la franja original (verificado también
+que el propietario dueño ve el mismo cambio reflejado en su propio dashboard), y la lista global
+de reservas con el contacto del jugador. También se validó la dependencia de Docker: Docker
+Desktop 29.5.3 / Compose v5.1.4 instalados y funcionando, con `canchas_postgres` corriendo sano
+(`healthy`) durante toda la sesión — la documentación de la sección Docker de este README
+(`docker compose up -d` levanta solo Postgres; backend/web corren nativos salvo
+`--profile full`) se confirmó exacta contra el comportamiento real.
 
 **En progreso / próximo**: verificación en vivo del envío de WhatsApp contra un número real de
 Meta (ver [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)), verificación

@@ -30,6 +30,14 @@ export const ReservaConContacto = ReservaConDetalle.extend({
 });
 export type ReservaConContacto = z.infer<typeof ReservaConContacto>;
 
+/** Reserva con contacto, más el propietario dueño del local — vista global del SuperAdmin
+ * sobre las reservas de todos los propietarios. */
+export const ReservaConPropietario = ReservaConContacto.extend({
+  propietarioId: z.string().uuid(),
+  propietarioNombre: z.string(),
+});
+export type ReservaConPropietario = z.infer<typeof ReservaConPropietario>;
+
 export const CrearReservaInput = z.object({
   turnoId: z.string().uuid(),
   origenVisitaId: z.string().uuid().optional(),

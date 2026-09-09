@@ -30,10 +30,15 @@ Locales sembrados (todos `aprobado`, Florencia, Caquetá):
 - Arena Voleibol Río Hacha (Marcela Vargas) — Voleibol
 - Cancha La Cascada (Marcela Vargas) — Fútbol 5
 
-Cada local tiene ≥1 servicio y 1 foto de ejemplo; cada cancha tiene 5 turnos sembrados para la
-fecha de hoy (08:00, 10:00, 14:00, 17:00, 19:00). Dos turnos quedan `reservado` con una reserva
-real (uno por cada propietario, con jugadores distintos) y uno queda `bloqueado` (motivo
-"Mantenimiento") — el resto queda `disponible`, para poder ver los 3 estados sin pasos manuales.
+Cada local tiene ≥1 servicio y 1 foto de ejemplo; cada cancha tiene una jornada completa de 16
+turnos sembrados para la fecha de hoy (06:00 a 21:00, cada hora — agenda amplia por defecto, ya
+no solo 5 slots puntuales). Dos turnos quedan `reservado` con una reserva real (uno por cada
+propietario, con jugadores distintos, ambos a las 14:00) y uno queda `bloqueado` (motivo
+"Mantenimiento", a las 17:00) — el resto queda `disponible`, para poder ver los 3 estados sin
+pasos manuales. Tanto el propietario como el superadmin pueden ampliar aún más la agenda de
+cualquier cancha (otro rango horario, u otra fecha) con "Ampliar agenda" en el panel — endpoint
+`POST /canchas/:id/turnos/generar` (propietario) o `POST /admin/canchas/:id/turnos/generar`
+(superadmin, sin restricción de dueño).
 
 Notas:
 - Ya quedaron insertados en la base de datos de desarrollo actual (puerto 5401, contenedor
