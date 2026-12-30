@@ -9,6 +9,11 @@ interface Solicitud {
   estado: string;
   motivo: string | null;
   createdAt: string;
+  localNombre: string;
+  canchaNombre: string;
+  fecha: string;
+  horaInicio: string;
+  jugadorNombre: string;
 }
 
 export default function SolicitudesCancelacionPage() {
@@ -25,7 +30,12 @@ export default function SolicitudesCancelacionPage() {
   useEffect(cargar, []);
 
   async function resolver(id: string, estado: 'aprobada' | 'rechazada') {
-    await api.resolverSolicitud(id, estado);
+    setError(null);
+    try {
+      await api.resolverSolicitud(id, estado);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo resolver la solicitud');
+    }
     cargar();
   }
 
@@ -37,7 +47,11 @@ export default function SolicitudesCancelacionPage() {
       <ul className="mt-6 flex flex-col gap-3">
         {solicitudes.map((s) => (
           <li key={s.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-sm text-slate-900">Reserva: {s.reservaId}</div>
+            <strong className="text-slate-900">{s.localNombre}</strong>
+            <div className="text-sm text-slate-700">
+              {s.canchaNombre} · {s.fecha} · {s.horaInicio}
+            </div>
+            <div className="text-sm text-slate-700">{s.jugadorNombre}</div>
             <div className="text-sm text-ink-muted">Motivo: {s.motivo ?? '(sin motivo)'}</div>
             <div className="mt-3 flex gap-2">
               <button

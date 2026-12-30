@@ -12,7 +12,7 @@ export class LocalesController {
   @Get(':id')
   @ApiOperation({ summary: 'Detalle público de un local (fotos, servicios, canchas)' })
   @ApiParam({ name: 'id', description: 'ID del local' })
-  @ApiResponse({ status: 200, description: 'Detalle del local' })
+  @ApiResponse({ status: 200, description: 'Detalle del local, con ubicación (lat/lng) y contacto' })
   @ApiResponse({ status: 404, description: 'Local no encontrado' })
   obtenerDetalle(@Param('id') id: string) {
     return this.localesService.obtenerDetalle(id);

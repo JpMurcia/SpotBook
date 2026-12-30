@@ -37,10 +37,23 @@ visualmente en este entorno (sin simulador/dispositivo disponible) — ver
 
 `expo start --web` tampoco es una alternativa viable aquí: faltan `react-native-web` y
 `@expo/metro-runtime` (no instalados a propósito — no son parte del alcance de ninguna feature
-hasta ahora), y `expo start` (nativo) falla al resolver el `main` de `package.json`
-(`node_modules/expo/AppEntry.js`) por cómo npm workspaces hoist a `expo` fuera de
-`apps/mobile/node_modules` — no es algo introducido por `003-login-movil`, ya ocurría desde la
-config de Metro/Expo de `001-sistema-reservas`.
+hasta ahora). La entrada de la app es `index.js`, porque npm workspaces deja `expo` en el
+`node_modules` de la raíz.
+
+## APK de prueba (EAS Build)
+
+Desde `apps/mobile`, con una cuenta de Expo:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build -p android --profile preview
+```
+
+- **Backend**: `eas.json` fija `EXPO_PUBLIC_API_URL` a una IP de red local. Ajústala si cambia; el
+  teléfono debe estar en la misma red y el backend encendido.
+- **Mapa**: requiere `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (variable del entorno `preview` en EAS).
+  Sin ella el APK muestra solo la lista de canchas.
 
 **Estado de verificación de `003-login-movil`** (Principio III): el contrato HTTP
 (`/auth/login`, `/auth/register`, `/auth/refresh`) quedó validado contra el backend real —

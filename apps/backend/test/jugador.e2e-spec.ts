@@ -163,4 +163,13 @@ describe('Jugador (e2e)', () => {
 
     expect(res.status).toBe(403);
   });
+
+  it('GET /locales/:id incluye la ubicación para "Cómo llegar" (011)', async () => {
+    const { local } = await crearPropietarioYLocal();
+
+    const res = await request(app.getHttpServer()).get(`/locales/${local.id}`);
+
+    expect(res.body.lat).toBeCloseTo(4.6097, 4);
+    expect(res.body.lng).toBeCloseTo(-74.0817, 4);
+  });
 });

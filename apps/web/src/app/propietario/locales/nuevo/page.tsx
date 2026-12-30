@@ -3,9 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { DEPORTE_LABEL, ERROR_TARIFA, SERVICIO_LABEL, leerTarifa } from '@/lib/formato';
 
-const SERVICIOS_DISPONIBLES = ['iluminacion_nocturna', 'parqueadero', 'vestidores', 'cafeteria', 'wifi'];
-const DEPORTES = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol'];
+const SERVICIOS_DISPONIBLES = Object.keys(SERVICIO_LABEL);
+const DEPORTES = Object.keys(DEPORTE_LABEL);
 
 const inputClass =
   'rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand';
@@ -53,30 +54,50 @@ export default function NuevoLocalPage() {
     setServicios((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
   }
 
+  /** Ejecuta una escritura mostrando su error en vez de dejarlo sin capturar. */
+  async function intentar(accion: () => Promise<void>) {
+    setError(null);
+    setMensaje(null);
+    try {
+      await accion();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar');
+    }
+  }
+
   async function guardarServicios() {
     if (!localId) return;
-    await api.actualizarServicios(localId, servicios);
-    setMensaje('Servicios guardados.');
+    await intentar(async () => {
+      await api.actualizarServicios(localId, servicios);
+      setMensaje('Servicios guardados.');
+    });
   }
 
   async function agregarFoto() {
     if (!localId || !fotoUrl) return;
-    await api.agregarFoto(localId, fotoUrl);
-    setFotoUrl('');
-    setMensaje('Foto agregada.');
+    await intentar(async () => {
+      await api.agregarFoto(localId, fotoUrl);
+      setFotoUrl('');
+      setMensaje('Foto agregada.');
+    });
   }
 
   async function crearCancha(e: FormEvent) {
     e.preventDefault();
     if (!localId) return;
-    await api.crearCancha(localId, {
-      tipoDeporte,
-      tarifaDiurna: Number(tarifaDiurna),
-      tarifaNocturna: Number(tarifaNocturna),
+    const diurna = leerTarifa(tarifaDiurna);
+    const nocturna = leerTarifa(tarifaNocturna);
+    if (diurna === null || nocturna === null) {
+      setMensaje(null);
+      setError(ERROR_TARIFA);
+      return;
+    }
+    await intentar(async () => {
+      await api.crearCancha(localId, { tipoDeporte, tarifaDiurna: diurna, tarifaNocturna: nocturna });
+      setMensaje('Cancha creada. Puedes agregar otra o terminar.');
+      setTarifaDiurna('');
+      setTarifaNocturna('');
     });
-    setMensaje('Cancha creada. Puedes agregar otra o terminar.');
-    setTarifaDiurna('');
-    setTarifaNocturna('');
   }
 
   if (paso === 'datos') {
@@ -133,6 +154,7 @@ export default function NuevoLocalPage() {
         Local creado en estado <strong>pendiente</strong>. Ahora agrega servicios, fotos y canchas.
       </p>
       {mensaje && <p className="mt-3 text-sm font-medium text-brand-dark">{mensaje}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
 
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="font-semibold text-slate-900">Servicios</h2>
@@ -145,7 +167,7 @@ export default function NuevoLocalPage() {
                 checked={servicios.includes(s)}
                 onChange={() => toggleServicio(s)}
               />
-              {s}
+              {SERVICIO_LABEL[s]}
             </label>
           ))}
         </div>
@@ -175,7 +197,7 @@ export default function NuevoLocalPage() {
           <select className={inputClass} value={tipoDeporte} onChange={(e) => setTipoDeporte(e.target.value)}>
             {DEPORTES.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {DEPORTE_LABEL[d]}
               </option>
             ))}
           </select>

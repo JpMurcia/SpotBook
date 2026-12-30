@@ -10,7 +10,7 @@ interface ReservaConContacto {
   horaInicio: string;
   localId: string;
   localNombre: string;
-  tipoDeporte: string;
+  canchaNombre: string;
   jugadorNombre: string;
   jugadorTelefono: string;
 }
@@ -19,13 +19,6 @@ interface Local {
   id: string;
   nombre: string;
 }
-
-const DEPORTE_LABEL: Record<string, string> = {
-  futbol_5: 'Fútbol 5',
-  futbol_7: 'Fútbol 7',
-  futbol_11: 'Fútbol 11',
-  voleibol: 'Voleibol',
-};
 
 const ESTADO_LABEL: Record<string, string> = {
   confirmada: 'Confirmada',
@@ -83,7 +76,7 @@ export default function ReservasPage() {
               <div>
                 <strong className="text-slate-900">{r.localNombre}</strong>
                 <div className="text-sm text-ink-muted">
-                  {DEPORTE_LABEL[r.tipoDeporte] ?? r.tipoDeporte} · {r.fecha} · {r.horaInicio}
+                  {r.canchaNombre} · {r.fecha} · {r.horaInicio}
                 </div>
               </div>
               <span

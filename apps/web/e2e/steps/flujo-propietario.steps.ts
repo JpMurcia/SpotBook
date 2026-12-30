@@ -16,6 +16,7 @@ import {
   MOCK_TURNOS_400,
   MOCK_CANCHAS_LOCAL_403,
   MOCK_DASHBOARD_OK,
+  MOCK_RESOLVER_SOLICITUD_409,
 } from '@spotbook/test-fixtures';
 import { test } from '../fixtures';
 
@@ -37,9 +38,16 @@ function exact(texto: string): RegExp {
 }
 
 async function iniciarSesionPropietario(page: import('@playwright/test').Page) {
+  const { accessToken, refreshToken, usuario } = MOCK_LOGIN_OK_PROPIETARIO.body;
   await page.evaluate(
-    (token) => window.localStorage.setItem('spotbook_access_token', token),
-    MOCK_LOGIN_OK_PROPIETARIO.body.accessToken,
+    (sesion) => {
+      for (const [clave, valor] of Object.entries(sesion)) window.localStorage.setItem(clave, valor);
+    },
+    {
+      spotbook_access_token: accessToken,
+      spotbook_refresh_token: refreshToken,
+      spotbook_usuario: JSON.stringify({ nombre: usuario.nombre, rol: usuario.rol }),
+    },
   );
 }
 
@@ -390,3 +398,240 @@ Then(
     ).toBeVisible();
   },
 );
+
+Then(exact('la solicitud muestra local, cancha, fecha, hora, jugador y motivo'), async ({ page }) => {
+  await test.expect(page.getByText('Cancha El Bosque')).toBeVisible();
+  await test.expect(page.getByText('Sintética #2 · 2099-01-15 · 08:00')).toBeVisible();
+  await test.expect(page.getByText('Camila Torres')).toBeVisible();
+  await test.expect(page.getByText('Motivo: Lluvia')).toBeVisible();
+});
+
+Given(
+  exact('PATCH solicitudes-cancelacion responde MOCK_RESOLVER_SOLICITUD_409'),
+  async ({ worker }) => {
+    worker.use(
+      http.patch(`${API_URL}/solicitudes-cancelacion/:id`, () => respond(MOCK_RESOLVER_SOLICITUD_409)),
+    );
+  },
+);
+
+When(exact('el propietario aprueba la solicitud'), async ({ page }) => {
+  await page.getByRole('button', { name: /Aprobar/ }).click();
+});
+
+Then(exact('se muestra el mensaje de error de MOCK_RESOLVER_SOLICITUD_409'), async ({ page }) => {
+  await test.expect(page.getByText(MOCK_RESOLVER_SOLICITUD_409.body.message as string)).toBeVisible();
+});
+
+When(exact('se visita "/propietario/solicitudes"'), async ({ page }) => {
+  await page.goto('/propietario/solicitudes');
+});
+
+// --- 010: gestión de un local ya creado ---
+
+/** Escrituras que la página envió a la API, en orden: "MÉTODO /ruta" + cuerpo. */
+let escrituras: { llamada: string; cuerpo: unknown }[] = [];
+
+Given(exact('se capturan las escrituras del local'), async ({ worker }) => {
+  escrituras = [];
+  const capturar =
+    (status: number) =>
+    async ({ request }: { request: Request }) => {
+      const texto = await request.text();
+      escrituras.push({
+        llamada: `${request.method} ${new URL(request.url).pathname}`,
+        cuerpo: texto ? JSON.parse(texto) : null,
+      });
+      return status === 204
+        ? new HttpResponse(null, { status })
+        : HttpResponse.json({ id: LOCAL_ID }, { status });
+    };
+  worker.use(
+    http.post(`${API_URL}/locales`, capturar(201)),
+    http.patch(`${API_URL}/locales/:id`, capturar(200)),
+    http.patch(`${API_URL}/canchas/:id`, capturar(200)),
+    http.post(`${API_URL}/locales/:id/canchas`, capturar(201)),
+    http.put(`${API_URL}/locales/:id/servicios`, capturar(200)),
+    http.post(`${API_URL}/locales/:id/fotos`, capturar(201)),
+    http.delete(`${API_URL}/locales/:id/fotos/:fotoId`, capturar(204)),
+  );
+});
+
+const cuerpos = (llamada: string) =>
+  escrituras.filter((e) => e.llamada === llamada).map((e) => e.cuerpo);
+
+When(exact('abre las canchas de su local'), async ({ page }) => {
+  await page.goto(`/propietario/locales/${LOCAL_ID}/canchas`);
+});
+
+When(
+  /^guarda la tarifa diurna "(.*)" en la cancha de fútbol 5$/,
+  async ({ page }, valor: string) => {
+    const cancha = page.getByRole('listitem').filter({ hasText: 'Ver turnos' });
+    await cancha.getByLabel('Tarifa diurna').fill(valor);
+    await cancha.getByRole('button', { name: 'Guardar cancha' }).click();
+  },
+);
+
+Then(exact('se envía la tarifa diurna 90000 y ve "Cancha guardada."'), async ({ page }) => {
+  await test.expect(page.getByText('Cancha guardada.')).toBeVisible();
+  test
+    .expect(cuerpos(`PATCH /canchas/${CANCHA_ID}`))
+    .toEqual([
+      {
+        tarifaDiurna: 90000,
+        tarifaNocturna: 100000,
+        nombre: 'Sintética #2',
+        superficie: 'sintetica',
+        dimensiones: '40 x 20 m',
+      },
+    ]);
+});
+
+Then(
+  exact('ve "La tarifa debe ser un número mayor que cero." y no se envía nada'),
+  async ({ page }) => {
+    await test.expect(page.getByText('La tarifa debe ser un número mayor que cero.')).toBeVisible();
+    test.expect(escrituras).toEqual([]);
+  },
+);
+
+When(
+  /^agrega una cancha de voleibol con tarifas "(.*)" y "(.*)"$/,
+  async ({ page }, diurna: string, nocturna: string) => {
+    const form = page.getByRole('form', { name: 'Agregar cancha' });
+    await form.getByLabel('Deporte').selectOption({ label: 'Voleibol' });
+    await form.getByLabel('Tarifa diurna').fill(diurna);
+    await form.getByLabel('Tarifa nocturna').fill(nocturna);
+    await form.getByRole('button', { name: 'Agregar cancha' }).click();
+  },
+);
+
+Then(exact('se envía la cancha nueva y ve "Cancha agregada."'), async ({ page }) => {
+  await test.expect(page.getByText('Cancha agregada.')).toBeVisible();
+  test
+    .expect(cuerpos(`POST /locales/${LOCAL_ID}/canchas`))
+    .toEqual([
+      {
+        tipoDeporte: 'voleibol',
+        tarifaDiurna: 40000,
+        tarifaNocturna: 55000,
+        nombre: null,
+        superficie: null,
+        dimensiones: null,
+      },
+    ]);
+});
+
+When(exact('abre la gestión de su local'), async ({ page }) => {
+  await page.goto(`/propietario/locales/${LOCAL_ID}/editar`);
+});
+
+Then(exact('"Parqueadero" y "WiFi" aparecen marcados y "Cafetería" no'), async ({ page }) => {
+  await test.expect(page.getByLabel('Parqueadero')).toBeChecked();
+  await test.expect(page.getByLabel('WiFi')).toBeChecked();
+  await test.expect(page.getByLabel('Cafetería')).not.toBeChecked();
+});
+
+When(exact('marca "Cafetería" y guarda los servicios'), async ({ page }) => {
+  await page.getByLabel('Cafetería').check();
+  await page.getByRole('button', { name: 'Guardar servicios' }).click();
+});
+
+Then(exact('se envían los tres servicios'), async ({ page }) => {
+  await test.expect(page.getByText('Servicios guardados.')).toBeVisible();
+  test
+    .expect(cuerpos(`PUT /locales/${LOCAL_ID}/servicios`))
+    .toEqual([{ servicios: ['parqueadero', 'wifi', 'cafeteria'] }]);
+});
+
+When(exact('elimina la primera foto'), async ({ page }) => {
+  page.once('dialog', (dialogo) => dialogo.accept());
+  await page.getByRole('button', { name: 'Eliminar foto 1' }).click();
+  await test.expect(page.getByText('Foto eliminada.')).toBeVisible();
+});
+
+When(/^agrega la foto "(.*)"$/, async ({ page }, url: string) => {
+  await page.getByLabel('URL de la foto').fill(url);
+  await page.getByRole('button', { name: 'Agregar foto' }).click();
+});
+
+Then(exact('se envían el borrado y la foto nueva'), async ({ page }) => {
+  await test.expect(page.getByText('Foto agregada.')).toBeVisible();
+  test.expect(escrituras.map((e) => e.llamada)).toEqual([
+    `DELETE /locales/${LOCAL_ID}/fotos/f1000000-0000-0000-0000-000000000001`,
+    `POST /locales/${LOCAL_ID}/fotos`,
+  ]);
+  test.expect(escrituras[1].cuerpo).toEqual({ url: 'https://example.com/nueva.jpg' });
+});
+
+When(
+  /^cambia la latitud a "(.*)" y la longitud a "(.*)"$/,
+  async ({ page }, lat: string, lng: string) => {
+    await page.getByLabel('Latitud').fill(lat);
+    await page.getByLabel('Longitud').fill(lng);
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  },
+);
+
+Then(exact('se envía la ubicación nueva'), async ({ page }) => {
+  await test.expect(page.getByText('Cambios guardados.')).toBeVisible();
+  test
+    .expect(cuerpos(`PATCH /locales/${LOCAL_ID}`)[0])
+    .toMatchObject({ lat: 1.6144, lng: -75.6062 });
+});
+
+When(exact('crea un local nuevo'), async ({ page }) => {
+  await page.goto('/propietario/locales/nuevo');
+  await page.getByPlaceholder('Nombre del local').fill('Nuevo');
+  await page.getByPlaceholder('Dirección').fill('Calle 1');
+  await page.getByPlaceholder('Latitud').fill('1.61');
+  await page.getByPlaceholder('Longitud').fill('-75.6');
+  await page.getByRole('button', { name: 'Crear local' }).click();
+});
+
+Then(
+  exact('los servicios y deportes se leen como "Iluminación nocturna" y "Fútbol 5"'),
+  async ({ page }) => {
+    await test.expect(page.getByLabel('Iluminación nocturna')).toBeVisible();
+    await test.expect(page.getByRole('option', { name: 'Fútbol 5' })).toBeAttached();
+  },
+);
+
+// --- 013: catálogo de canchas ---
+
+Then(/^la tarjeta de la cancha se titula "(.*)"$/, async ({ page }, nombre: string) => {
+  await test.expect(page.getByRole('listitem').getByText(nombre, { exact: true })).toBeVisible();
+});
+
+When(
+  /^cambia el nombre a "(.*)", la superficie a "(.*)" y las medidas a "(.*)"$/,
+  async ({ page }, nombre: string, superficie: string, medidas: string) => {
+    const cancha = page.getByRole('listitem').filter({ hasText: 'Ver turnos' });
+    await cancha.getByLabel('Nombre').fill(nombre);
+    await cancha.getByLabel('Superficie').selectOption({ label: superficie });
+    await cancha.getByLabel('Medidas').fill(medidas);
+    await cancha.getByRole('button', { name: 'Guardar cancha' }).click();
+  },
+);
+
+Then(exact('se envían esos datos de la cancha'), async ({ page }) => {
+  await test.expect(page.getByText('Cancha guardada.')).toBeVisible();
+  test
+    .expect(cuerpos(`PATCH /canchas/${CANCHA_ID}`)[0])
+    .toMatchObject({ nombre: 'Central', superficie: 'cesped', dimensiones: '50 x 30 m' });
+});
+
+When(exact('se visita el dashboard'), async ({ page }) => {
+  await page.goto('/propietario/dashboard');
+});
+
+Then(/^la agenda muestra "(.*)"$/, async ({ page }, nombre: string) => {
+  await test.expect(page.getByRole('columnheader', { name: nombre }).first()).toBeVisible();
+});
+
+Then(/^puede elegir el deporte "(.*)"$/, async ({ page }, deporte: string) => {
+  const select = page.getByRole('form', { name: 'Agregar cancha' }).getByLabel('Deporte');
+  await select.selectOption({ label: deporte });
+  await test.expect(select).toHaveValue('padel');
+});

@@ -1,18 +1,30 @@
+import { borrarSesion, getRefreshToken, getToken, setToken } from './sesion';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-const TOKEN_KEY = 'spotbook_access_token';
-
-export function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+export interface DatosCancha {
+  nombre?: string | null;
+  superficie?: string | null;
+  dimensiones?: string | null;
 }
 
-export function setToken(token: string | null) {
-  if (typeof window === 'undefined') return;
-  if (token) window.localStorage.setItem(TOKEN_KEY, token);
-  else window.localStorage.removeItem(TOKEN_KEY);
+let renovacion: Promise<boolean> | null = null;
+
+/** Pide un token nuevo. False si la sesión ya no sirve; lanza si el fallo es del servidor o la red. */
+async function renovarToken(): Promise<boolean> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return false;
+  const res = await fetch(`${API_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken }),
+  });
+  if (res.status === 401 || res.status === 400) return false;
+  if (!res.ok) throw new Error(`Error ${res.status}`);
+  setToken((await res.json()).accessToken);
+  return true;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, reintentar = true): Promise<T> {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
@@ -23,10 +35,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
+  // El token dura 15 minutos: se renueva una vez y, si ya no se puede, se vuelve al login (012).
+  if (res.status === 401 && !path.startsWith('/auth/')) {
+    // Varias peticiones a la vez comparten una sola renovación.
+    renovacion ??= renovarToken().finally(() => (renovacion = null));
+    if (reintentar && (await renovacion)) return request<T>(path, options, false);
+    borrarSesion();
+    window.location.assign('/login');
+  }
+
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    // Los errores de validación (Zod) no traen `message`, sino los errores por campo.
+    const validacion = [...(body.formErrors ?? []), ...Object.values(body.fieldErrors ?? {}).flat()][0];
     const message =
-      typeof body.message === 'string' ? body.message : (body.message?.message ?? `Error ${res.status}`);
+      typeof body.message === 'string'
+        ? body.message
+        : (body.message?.message ?? validacion ?? `Error ${res.status}`);
     throw new Error(message);
   }
   if (res.status === 204) return undefined as T;
@@ -35,10 +60,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   login: (identificador: string, password: string) =>
-    request<{ accessToken: string; usuario: { rol: string; nombre: string } }>('/auth/login', {
+    request<{ accessToken: string; refreshToken: string; usuario: { rol: string; nombre: string } }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ identificador, password }),
     }),
+
+  /** La web solo crea cuentas de propietario (012, FR-004). */
+  registrarPropietario: (input: { nombre: string; telefono: string; email?: string; password: string }) =>
+    request<{ accessToken: string; refreshToken: string; usuario: { rol: string; nombre: string } }>(
+      '/auth/register',
+      { method: 'POST', body: JSON.stringify({ ...input, rol: 'propietario' }) },
+    ),
 
   detalleLocalPublico: (id: string) =>
     request<{
@@ -51,7 +83,7 @@ export const api = {
       facebook: string | null;
       fotos: { id: string; url: string; orden: number }[];
       servicios: string[];
-      canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
+      canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string; canchaNombre: string; nombre: string | null; superficie: string | null; dimensiones: string | null }[];
       whatsappContacto: string;
     }>(`/locales/${id}`),
   turnosPublicosPorCancha: (canchaId: string, fecha: string) =>
@@ -95,14 +127,33 @@ export const api = {
     request(`/locales/${localId}/servicios`, { method: 'PUT', body: JSON.stringify({ servicios }) }),
   agregarFoto: (localId: string, url: string) =>
     request(`/locales/${localId}/fotos`, { method: 'POST', body: JSON.stringify({ url }) }),
+  actualizarCancha: (canchaId: string, input: { tarifaDiurna: number; tarifaNocturna: number }) =>
+    request(`/canchas/${canchaId}`, { method: 'PATCH', body: JSON.stringify(input) }),
+  serviciosLocal: (localId: string) => request<string[]>(`/locales/${localId}/servicios`),
+  fotosLocal: (localId: string) =>
+    request<{ id: string; url: string; orden: number }[]>(`/locales/${localId}/fotos`),
+  eliminarFoto: (localId: string, fotoId: string) =>
+    request<void>(`/locales/${localId}/fotos/${fotoId}`, { method: 'DELETE' }),
   crearCancha: (
     localId: string,
-    input: { tipoDeporte: string; tarifaDiurna: number; tarifaNocturna: number },
+    input: { tipoDeporte: string; tarifaDiurna: number; tarifaNocturna: number } & DatosCancha,
   ) => request(`/locales/${localId}/canchas`, { method: 'POST', body: JSON.stringify(input) }),
 
   solicitudesCancelacion: (estado?: string) =>
     request<
-      { id: string; reservaId: string; estado: string; motivo: string | null; createdAt: string }[]
+      {
+        id: string;
+        reservaId: string;
+        estado: string;
+        motivo: string | null;
+        createdAt: string;
+        localNombre: string;
+        tipoDeporte: string;
+        canchaNombre: string;
+        fecha: string;
+        horaInicio: string;
+        jugadorNombre: string;
+      }[]
     >(`/solicitudes-cancelacion${estado ? `?estado=${estado}` : ''}`),
   resolverSolicitud: (id: string, estado: 'aprobada' | 'rechazada') =>
     request(`/solicitudes-cancelacion/${id}`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
@@ -130,7 +181,7 @@ export const api = {
     request(`/admin/locales/${id}/aprobacion`, { method: 'PATCH', body: JSON.stringify({ estado }) }),
   adminCanchasDeLocal: (localId: string) =>
     request<
-      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[]
+      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string; canchaNombre: string; nombre: string | null; superficie: string | null; dimensiones: string | null }[]
     >(`/admin/locales/${localId}/canchas`),
   adminAnaliticas: () =>
     request<{ totalReservas: number; localesActivos: number; localesPendientes: number }>(
@@ -159,6 +210,7 @@ export const api = {
         localId: string;
         localNombre: string;
         tipoDeporte: string;
+        canchaNombre: string;
         jugadorNombre: string;
         jugadorTelefono: string;
         propietarioId: string;
@@ -178,7 +230,7 @@ export const api = {
 
   canchasPorLocal: (localId: string) =>
     request<
-      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[]
+      { id: string; localId: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string; canchaNombre: string; nombre: string | null; superficie: string | null; dimensiones: string | null }[]
     >(`/locales/${localId}/canchas`),
   turnosPorCancha: (canchaId: string, fecha: string) =>
     request<
@@ -205,6 +257,7 @@ export const api = {
         localId: string;
         localNombre: string;
         tipoDeporte: string;
+        canchaNombre: string;
         jugadorNombre: string;
         jugadorTelefono: string;
       }[]

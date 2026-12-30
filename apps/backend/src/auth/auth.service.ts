@@ -5,8 +5,9 @@ import { eq, or } from 'drizzle-orm';
 import { usuarios, type Db } from '@spotbook/database';
 import type { AuthResponse, LoginInput, RegisterInput } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
+import { getJwtRefreshSecret } from '../common/jwt-secrets';
 
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret-change-me';
+const REFRESH_SECRET = getJwtRefreshSecret();
 
 @Injectable()
 export class AuthService {

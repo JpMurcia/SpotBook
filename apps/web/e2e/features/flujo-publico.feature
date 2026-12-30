@@ -6,7 +6,9 @@ Feature: Página pública de un local vía enlace o QR
     When se visita "/local/:id" sin ningún token en localStorage
     Then se muestra el nombre, dirección, fotos y chips de servicios del local
     And se muestra el botón "Contactar por WhatsApp" enlazando a whatsappContacto
-    And se muestra el horario "08:00" como disponible para la cancha correspondiente
+    And se muestra el horario "23:59" como disponible para la cancha correspondiente
+    And no se ofrece el horario "00:00", que ya pasó
+    And la cancha muestra su superficie y medidas
 
   Scenario: Registro de visita es "fire-and-forget" y no bloquea el render
     Given GET /locales/:id responde MOCK_LOCAL_DETALLE_OK

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "bddgen -c e2e/playwright.config.ts && playwright test -c e2e/playwright.config.ts"
   },
   "dependencies": {
     "@spotbook/shared-types": "*",

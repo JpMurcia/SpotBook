@@ -15,7 +15,7 @@ export const TipoServicio = z.enum([
 ]);
 export type TipoServicio = z.infer<typeof TipoServicio>;
 
-export const TipoDeporte = z.enum(['futbol_5', 'futbol_7', 'futbol_11', 'voleibol']);
+export const TipoDeporte = z.enum(['futbol_5', 'futbol_7', 'futbol_11', 'voleibol', 'padel']);
 export type TipoDeporte = z.infer<typeof TipoDeporte>;
 
 export const DuracionTurno = z.union([z.literal(60), z.literal(90)]);

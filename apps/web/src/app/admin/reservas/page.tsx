@@ -9,19 +9,12 @@ interface ReservaAdmin {
   fecha: string;
   horaInicio: string;
   localNombre: string;
-  tipoDeporte: string;
+  canchaNombre: string;
   jugadorNombre: string;
   jugadorTelefono: string;
   propietarioId: string;
   propietarioNombre: string;
 }
-
-const DEPORTE_LABEL: Record<string, string> = {
-  futbol_5: 'Fútbol 5',
-  futbol_7: 'Fútbol 7',
-  futbol_11: 'Fútbol 11',
-  voleibol: 'Voleibol',
-};
 
 function linkWhatsapp(telefono: string) {
   return `https://wa.me/${telefono.replace(/[^\d]/g, '')}`;
@@ -91,7 +84,7 @@ export default function AdminReservasPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-semibold text-slate-900">{r.localNombre}</div>
-                    <div className="text-xs text-ink-muted">{DEPORTE_LABEL[r.tipoDeporte] ?? r.tipoDeporte}</div>
+                    <div className="text-xs text-ink-muted">{r.canchaNombre}</div>
                   </td>
                   <td className="px-4 py-3 text-ink-muted">{r.propietarioNombre}</td>
                   <td className="px-4 py-3">

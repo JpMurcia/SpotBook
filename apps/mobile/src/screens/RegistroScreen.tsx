@@ -61,7 +61,7 @@ export default function RegistroScreen({
 
   return (
     <ScrollView className="flex-1 bg-surface-dark" contentContainerClassName="px-7 py-10">
-      <Pressable onPress={onVolver}>
+      <Pressable accessibilityRole="button" onPress={onVolver} className="min-h-12 justify-center">
         <Text className="font-medium text-brand">← Volver</Text>
       </Pressable>
 
@@ -74,8 +74,9 @@ export default function RegistroScreen({
         </Text>
         <View className="mt-1.5 flex-row gap-2">
           {ROLES.map((opcion) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={opcion.valor}
+              accessibilityState={{ selected: rol === opcion.valor }}
               onPress={() => setRol(opcion.valor)}
               className={`flex-1 items-center rounded-2xl border px-3 py-3 ${
                 rol === opcion.valor ? 'border-brand bg-brand/15' : 'border-white/10 bg-white/5'
@@ -120,7 +121,7 @@ export default function RegistroScreen({
       {cargando ? (
         <ActivityIndicator className="mt-6" color="#22c55e" />
       ) : (
-        <Pressable
+        <Pressable accessibilityRole="button"
           className="mt-6 h-14 items-center justify-center rounded-2xl bg-brand"
           onPress={registrar}
           disabled={!formularioValido}

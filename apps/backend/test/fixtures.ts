@@ -46,7 +46,8 @@ export function hoyBogota(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 }
 
-/** Crea un local ya aprobado + una cancha + un turno disponible hoy, listos para reservar. */
+/** Crea un local ya aprobado + una cancha + un turno disponible hoy, listos para reservar. A las
+ * 23:59 para que no cuente como turno pasado al correr las pruebas a cualquier hora. */
 export async function sembrarLocalAprobado(
   db: Db,
   propietarioId: string,
@@ -81,7 +82,7 @@ export async function sembrarLocalAprobado(
     .values({
       canchaId: cancha.id,
       fecha: hoyBogota(),
-      horaInicio: '18:00',
+      horaInicio: '23:59',
       duracionMinutos: 60,
       estado: 'disponible',
     })

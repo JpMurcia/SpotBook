@@ -22,7 +22,7 @@ export default function AdminAnaliticasPage() {
       <h1 className="text-2xl font-bold text-slate-900">Analíticas</h1>
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       {datos && (
-        <div className="mt-6 grid grid-cols-3 gap-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Stat label="Reservas totales" value={datos.totalReservas} />
           <Stat label="Locales activos" value={datos.localesActivos} />
           <Stat label="Locales pendientes" value={datos.localesPendientes} />

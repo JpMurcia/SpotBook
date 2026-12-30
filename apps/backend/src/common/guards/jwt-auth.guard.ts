@@ -1,5 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { getJwtAccessSecret } from '../jwt-secrets';
+
+const ACCESS_SECRET = getJwtAccessSecret();
 
 export interface AuthUser {
   sub: string;
@@ -20,7 +23,7 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.slice('Bearer '.length);
     try {
       const payload = await this.jwtService.verifyAsync<AuthUser>(token, {
-        secret: process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me',
+        secret: ACCESS_SECRET,
       });
       request.user = payload;
       return true;

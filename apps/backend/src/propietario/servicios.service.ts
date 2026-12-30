@@ -12,13 +12,24 @@ export class ServiciosService {
     private readonly localesService: LocalesService,
   ) {}
 
+  async listar(propietarioId: string, localId: string) {
+    await this.localesService.assertPropietario(localId, propietarioId);
+    const filas = await this.db
+      .select({ nombre: servicios.nombre })
+      .from(localServicios)
+      .innerJoin(servicios, eq(localServicios.servicioId, servicios.id))
+      .where(eq(localServicios.localId, localId));
+    return filas.map((f) => f.nombre);
+  }
+
   async reemplazar(propietarioId: string, localId: string, input: ActualizarServiciosInput) {
     await this.localesService.assertPropietario(localId, propietarioId);
 
     return this.db.transaction(async (tx) => {
       await tx.delete(localServicios).where(eq(localServicios.localId, localId));
 
-      for (const nombre of input.servicios) {
+      const unicos = [...new Set(input.servicios)];
+      for (const nombre of unicos) {
         let [servicio] = await tx.select().from(servicios).where(eq(servicios.nombre, nombre)).limit(1);
         if (!servicio) {
           [servicio] = await tx.insert(servicios).values({ nombre }).returning();
@@ -26,7 +37,7 @@ export class ServiciosService {
         await tx.insert(localServicios).values({ localId, servicioId: servicio.id });
       }
 
-      return input.servicios;
+      return unicos;
     });
   }
 }

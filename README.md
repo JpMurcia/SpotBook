@@ -120,7 +120,8 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ### Frontend Admin (Web)
 - [x] Landing SEO pública
-- [x] Panel Propietario: "Mis locales", alta de local, solicitudes de cancelación
+- [x] Panel Propietario: "Mis locales", alta de local, solicitudes de cancelación (con local,
+      fecha, hora y jugador)
 - [x] Panel Propietario: Dashboard de métricas (reservas hoy/ayer, ocupación, ingresos
       estimados, notificaciones WhatsApp — `specs/004-dashboard-propietario/`)
 - [x] Panel Propietario: enlace público, QR descargable y métricas de visitas/reservas
@@ -171,6 +172,47 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
       [Próxima sesión](#próxima-sesión-verificar-el-envío-real-de-whatsapp)
 - [ ] Número dedicado de producción (explícitamente no el personal) y plantilla aprobada por
       Meta
+
+### Integridad de reservas y cancelación (`specs/009-integridad-reservas-cancelacion/`)
+- [x] Un turno cancelado se puede volver a reservar; se rechazan turnos pasados, locales sin
+      aprobar y solicitudes duplicadas o ya resueltas
+- [x] El jugador solicita la cancelación desde "Mis reservas" en la app móvil
+- [ ] Verificar esa pantalla en un dispositivo o emulador
+
+Requiere la migración `0005` (`npm run db:migrate`). Pruebas al cierre: backend 34, web 20,
+móvil 11. Las suites de UI usan paquetes compilados: antes de correrlas, `npm run build:packages`
+y `npm run build -w packages/test-fixtures`.
+
+### Gestión de un local ya creado (`specs/010-gestion-completa-local/`)
+- [x] Editar tarifas, agregar canchas, cambiar servicios, agregar y eliminar fotos (por URL) y
+      corregir la ubicación desde "Mis locales"
+
+Las tarifas deben ser mayores que cero y las fotos, URLs `http(s)`. Pruebas al cierre: backend 42,
+web 27, móvil 11.
+
+### Reserva móvil completa (`specs/011-reserva-movil-completa/`)
+- [x] Elegir cualquier cancha del local; llega preseleccionada la del filtro o el pin
+- [x] WhatsApp, redes, correo y "Cómo llegar" desde el detalle
+- [x] Un pin por local con el precio "desde"; la pestaña "Buscar" enfoca la búsqueda
+- [x] La app y la página pública ya no ofrecen turnos de hoy que ya pasaron
+- [ ] Verificar en dispositivo o emulador
+
+Pruebas al cierre: backend 43, web 27, móvil 19.
+
+### Acceso, sesión y panel en el teléfono (`specs/012-acceso-panel-web/`)
+- [x] Cerrar sesión, renovación automática del token y rutas protegidas por rol
+- [x] Registro de propietarios en `/registro`
+- [x] Paneles usables desde 375 px, con menú plegable y foco visible
+
+Las sesiones web abiertas antes de este cambio deben iniciar sesión de nuevo una vez.
+
+### Nombre, superficie y medidas de cada cancha (`specs/013-catalogo-canchas/`)
+- [x] El propietario los define en "Canchas"; todos son opcionales
+- [x] El nombre se ve en agenda, reservas, app, página pública y WhatsApp
+- [x] Sin nombre se usa el deporte, numerado si hay varias iguales ("Fútbol 5 · 2")
+- [x] Pádel como deporte: alta, filtro del mapa y portada
+
+Requiere aplicar la migración: `npm run db:migrate -w packages/database`.
 
 ### Testing
 - [x] Suite Jest + Supertest en `apps/backend` — 24 tests (auth, jugador, propietario,

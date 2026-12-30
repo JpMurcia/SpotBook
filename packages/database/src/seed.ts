@@ -30,7 +30,7 @@ const COORDENADAS_LOCALES = [
   { lat: 1.6164, lng: -75.6122 },
 ];
 
-type TipoDeporte = 'futbol_5' | 'futbol_7' | 'futbol_11' | 'voleibol';
+type TipoDeporte = 'futbol_5' | 'futbol_7' | 'futbol_11' | 'voleibol' | 'padel';
 type TipoServicio = 'iluminacion_nocturna' | 'parqueadero' | 'vestidores' | 'cafeteria' | 'wifi';
 
 interface LocalSeed {
@@ -40,7 +40,14 @@ interface LocalSeed {
   propietarioIndex: number;
   serviciosNombres: TipoServicio[];
   fotoUrl: string;
-  canchas: { tipoDeporte: TipoDeporte; tarifaDiurna: number; tarifaNocturna: number }[];
+  canchas: {
+    tipoDeporte: TipoDeporte;
+    tarifaDiurna: number;
+    tarifaNocturna: number;
+    nombre?: string;
+    superficie?: 'sintetica' | 'cesped' | 'madera' | 'arena';
+    dimensiones?: string;
+  }[];
 }
 
 const LOCALES_SEED: LocalSeed[] = [
@@ -52,8 +59,8 @@ const LOCALES_SEED: LocalSeed[] = [
     serviciosNombres: ['wifi', 'parqueadero'],
     fotoUrl: 'https://picsum.photos/seed/spotbook-central/800/600',
     canchas: [
-      { tipoDeporte: 'futbol_5', tarifaDiurna: 45000, tarifaNocturna: 60000 },
-      { tipoDeporte: 'voleibol', tarifaDiurna: 30000, tarifaNocturna: 40000 },
+      { tipoDeporte: 'futbol_5', tarifaDiurna: 45000, tarifaNocturna: 60000, nombre: 'Sintética #1', superficie: 'sintetica', dimensiones: '40 x 20 m' },
+      { tipoDeporte: 'voleibol', tarifaDiurna: 30000, tarifaNocturna: 40000, superficie: 'arena', dimensiones: '18 x 9 m' },
     ],
   },
   {
@@ -197,6 +204,9 @@ async function main() {
           tipoDeporte: canchaSeed.tipoDeporte,
           tarifaDiurna: String(canchaSeed.tarifaDiurna),
           tarifaNocturna: String(canchaSeed.tarifaNocturna),
+          nombre: canchaSeed.nombre,
+          superficie: canchaSeed.superficie,
+          dimensiones: canchaSeed.dimensiones,
         })
         .returning();
 

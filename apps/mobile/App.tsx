@@ -18,8 +18,8 @@ import type { DatosReserva } from './src/lib/types';
 type Ruta =
   | { nombre: 'login' }
   | { nombre: 'registro' }
-  | { nombre: 'mapa' }
-  | { nombre: 'localDetalle'; localId: string }
+  | { nombre: 'mapa'; enfocarBusqueda?: boolean }
+  | { nombre: 'localDetalle'; localId: string; canchaId?: string }
   | { nombre: 'confirmarReserva'; turnoId: string; localId: string; datos: DatosReserva }
   | { nombre: 'misReservas' }
   | { nombre: 'perfil' };
@@ -80,7 +80,13 @@ export default function App() {
   const mostrarTabBar =
     !!usuario && (ruta.nombre === 'mapa' || ruta.nombre === 'misReservas' || ruta.nombre === 'perfil');
   const pestanaActiva: Pestana =
-    ruta.nombre === 'misReservas' ? 'reservas' : ruta.nombre === 'perfil' ? 'perfil' : 'inicio';
+    ruta.nombre === 'misReservas'
+      ? 'reservas'
+      : ruta.nombre === 'perfil'
+        ? 'perfil'
+        : ruta.nombre === 'mapa' && ruta.enfocarBusqueda
+          ? 'buscar'
+          : 'inicio';
 
   if (verificandoSesion) {
     return (
@@ -104,12 +110,16 @@ export default function App() {
         {ruta.nombre === 'mapa' && (
           <MapaScreen
             usuario={usuario}
-            onSeleccionarLocal={(localId) => setRuta({ nombre: 'localDetalle', localId })}
+            enfocarBusqueda={!!ruta.enfocarBusqueda}
+            onSeleccionarLocal={(localId, canchaId) =>
+              setRuta({ nombre: 'localDetalle', localId, canchaId })
+            }
           />
         )}
         {ruta.nombre === 'localDetalle' && (
           <LocalDetalleScreen
             localId={ruta.localId}
+            canchaPreferidaId={ruta.canchaId}
             onSeleccionarTurno={(turnoId, datos) =>
               setRuta({ nombre: 'confirmarReserva', turnoId, localId: ruta.localId, datos })
             }
@@ -120,7 +130,9 @@ export default function App() {
           <ConfirmarReservaScreen
             turnoId={ruta.turnoId}
             datos={ruta.datos}
-            onVolver={() => setRuta({ nombre: 'localDetalle', localId: ruta.localId })}
+            onVolver={() =>
+              setRuta({ nombre: 'localDetalle', localId: ruta.localId, canchaId: ruta.datos.canchaId })
+            }
             onSesionExpirada={cerrarSesion}
           />
         )}
@@ -132,7 +144,9 @@ export default function App() {
       {mostrarTabBar && (
         <TabBar
           activa={pestanaActiva}
-          onCambiar={(pestana) => setRuta({ nombre: PESTANAS_RUTA[pestana] } as Ruta)}
+          onCambiar={(pestana) =>
+            setRuta({ nombre: PESTANAS_RUTA[pestana], enfocarBusqueda: pestana === 'buscar' } as Ruta)
+          }
         />
       )}
     </SafeAreaView>

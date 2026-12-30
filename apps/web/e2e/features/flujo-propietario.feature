@@ -95,3 +95,87 @@ Feature: Gestión de canchas y bloqueo de turnos (web propietario)
     And GET /propietario/dashboard responde MOCK_DASHBOARD_OK
     When se visita "/propietario/dashboard"
     Then se muestran las 3 tarjetas de Reservas hoy, Ocupación hoy e Ingresos estimados hoy con los valores de MOCK_DASHBOARD_OK
+
+  # 009-integridad-reservas-cancelacion, US4
+  Scenario: La solicitud de cancelación muestra qué se está aprobando
+    Given una sesión de propietario válida
+    When se visita "/propietario/solicitudes"
+    Then la solicitud muestra local, cancha, fecha, hora, jugador y motivo
+
+  Scenario: Aprobar una solicitud que ya fue resuelta
+    Given una sesión de propietario válida
+    And PATCH solicitudes-cancelacion responde MOCK_RESOLVER_SOLICITUD_409
+    When se visita "/propietario/solicitudes"
+    And el propietario aprueba la solicitud
+    Then se muestra el mensaje de error de MOCK_RESOLVER_SOLICITUD_409
+
+  # 010-gestion-completa-local
+  Scenario: Cambiar las tarifas de una cancha
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre las canchas de su local
+    And guarda la tarifa diurna "90000" en la cancha de fútbol 5
+    Then se envía la tarifa diurna 90000 y ve "Cancha guardada."
+
+  Scenario: Una tarifa en cero se rechaza junto al campo
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre las canchas de su local
+    And guarda la tarifa diurna "0" en la cancha de fútbol 5
+    Then ve "La tarifa debe ser un número mayor que cero." y no se envía nada
+
+  Scenario: Agregar una cancha a un local existente
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre las canchas de su local
+    And agrega una cancha de voleibol con tarifas "40000" y "55000"
+    Then se envía la cancha nueva y ve "Cancha agregada."
+
+  Scenario: Cambiar los servicios de un local partiendo de los actuales
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre la gestión de su local
+    Then "Parqueadero" y "WiFi" aparecen marcados y "Cafetería" no
+    When marca "Cafetería" y guarda los servicios
+    Then se envían los tres servicios
+
+  Scenario: Eliminar y agregar fotos
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre la gestión de su local
+    And elimina la primera foto
+    And agrega la foto "https://example.com/nueva.jpg"
+    Then se envían el borrado y la foto nueva
+
+  Scenario: Corregir la ubicación de un local
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre la gestión de su local
+    And cambia la latitud a "1.6144" y la longitud a "-75.6062"
+    Then se envía la ubicación nueva
+
+  Scenario: El alta muestra nombres legibles
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When crea un local nuevo
+    Then los servicios y deportes se leen como "Iluminación nocturna" y "Fútbol 5"
+
+  # 013-catalogo-canchas
+  Scenario: Ponerle nombre, superficie y medidas a una cancha
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre las canchas de su local
+    Then la tarjeta de la cancha se titula "Sintética #2"
+    When cambia el nombre a "Central", la superficie a "Césped" y las medidas a "50 x 30 m"
+    Then se envían esos datos de la cancha
+
+  Scenario: La agenda usa el nombre de la cancha
+    Given una sesión de propietario válida
+    When se visita el dashboard
+    Then la agenda muestra "Sintética #2"
+
+  Scenario: Agregar una cancha de pádel
+    Given una sesión de propietario válida
+    And se capturan las escrituras del local
+    When abre las canchas de su local
+    Then puede elegir el deporte "Pádel"

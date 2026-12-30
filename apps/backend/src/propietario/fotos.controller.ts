@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AgregarFotoInput, FotoLocal } from '@spotbook/shared-types';
@@ -30,6 +30,29 @@ interface AuthedRequest extends Request {
 @Roles('propietario')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
+
+  @Get(':id/fotos')
+  @ApiOperation({ summary: 'Listar las fotos de un local propio' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  @ApiResponse({ status: 200, description: 'Fotos en orden', schema: { type: 'array', items: zodSchema(FotoLocal) } })
+  listar(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.fotosService.listar(req.user.sub, id);
+  }
+
+  @Delete(':id/fotos/:fotoId')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Eliminar una foto de un local propio' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  @ApiParam({ name: 'fotoId', description: 'ID de la foto' })
+  @ApiResponse({ status: 204, description: 'Foto eliminada' })
+  @ApiResponse({ status: 404, description: 'La foto no existe en este local' })
+  eliminar(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Param('fotoId', ParseUUIDPipe) fotoId: string,
+  ) {
+    return this.fotosService.eliminar(req.user.sub, id, fotoId);
+  }
 
   @Post(':id/fotos')
   @ApiOperation({ summary: 'Registrar una foto ya alojada para un local' })

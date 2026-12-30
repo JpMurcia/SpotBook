@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Pressable, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Pressable, ScrollView, TextInput, Platform } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import type { CanchaConDistancia, TipoDeporte, Usuario } from '@spotbook/shared-types';
 import { api } from '../lib/api';
 
-const DEPORTES: TipoDeporte[] = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol'];
+const DEPORTES: TipoDeporte[] = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol', 'padel'];
 
 const DEPORTE_LABEL: Record<TipoDeporte, string> = {
   futbol_5: 'Fútbol 5',
   futbol_7: 'Fútbol 7',
   futbol_11: 'Fútbol 11',
   voleibol: 'Voleibol',
+  padel: 'Pádel',
 };
+
+const precioDesde = (c: CanchaConDistancia) => Math.min(c.tarifaDiurna, c.tarifaNocturna);
+
+/** Un resultado por local (su cancha más barata): así los pines no se apilan en el mismo punto. */
+function unoPorLocal(canchas: CanchaConDistancia[]): CanchaConDistancia[] {
+  const porLocal = new Map<string, CanchaConDistancia>();
+  for (const c of canchas) {
+    const actual = porLocal.get(c.localId);
+    if (!actual || precioDesde(c) < precioDesde(actual)) porLocal.set(c.localId, c);
+  }
+  return [...porLocal.values()];
+}
 
 function saludo(): string {
   const hora = new Date().getHours();
@@ -23,10 +36,12 @@ function saludo(): string {
 
 export default function MapaScreen({
   usuario,
+  enfocarBusqueda,
   onSeleccionarLocal,
 }: {
   usuario: Usuario | null;
-  onSeleccionarLocal: (localId: string) => void;
+  enfocarBusqueda: boolean;
+  onSeleccionarLocal: (localId: string, canchaId: string) => void;
 }) {
   const [ubicacion, setUbicacion] = useState<{ lat: number; lng: number } | null>(null);
   const [deporte, setDeporte] = useState<TipoDeporte | undefined>(undefined);
@@ -34,6 +49,8 @@ export default function MapaScreen({
   const [canchas, setCanchas] = useState<CanchaConDistancia[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // En Android, MapView cierra la app si se compiló sin clave de Google Maps.
+  const hayMapa = Platform.OS !== 'android' || !!process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   useEffect(() => {
     (async () => {
@@ -93,6 +110,10 @@ export default function MapaScreen({
 
         <View className="mt-2 px-4">
           <TextInput
+            // Cambiar la key vuelve a montar el campo, y autoFocus actúa al entrar en "Buscar".
+            key={enfocarBusqueda ? 'buscar' : 'inicio'}
+            autoFocus={enfocarBusqueda}
+            accessibilityLabel="Buscar cancha, barrio o complejo"
             value={texto}
             onChangeText={setTexto}
             placeholder="Buscar cancha, barrio o complejo…"
@@ -102,7 +123,12 @@ export default function MapaScreen({
         </View>
 
         <ScrollView horizontal className="mt-2 grow-0 px-4" showsHorizontalScrollIndicator={false}>
-          <Pressable onPress={() => setDeporte(undefined)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: !deporte }}
+            onPress={() => setDeporte(undefined)}
+            className="min-h-12 justify-center"
+          >
             <Text
               className={`mr-2 overflow-hidden rounded-2xl px-3 py-1.5 text-sm ${
                 !deporte ? 'bg-brand font-semibold text-surface-dark' : 'bg-slate-100 text-slate-600'
@@ -112,7 +138,13 @@ export default function MapaScreen({
             </Text>
           </Pressable>
           {DEPORTES.map((d) => (
-            <Pressable key={d} onPress={() => setDeporte(d)}>
+            <Pressable
+              key={d}
+              accessibilityRole="button"
+              accessibilityState={{ selected: deporte === d }}
+              onPress={() => setDeporte(d)}
+              className="min-h-12 justify-center"
+            >
               <Text
                 className={`mr-2 overflow-hidden rounded-2xl px-3 py-1.5 text-sm ${
                   deporte === d ? 'bg-brand font-semibold text-surface-dark' : 'bg-slate-100 text-slate-600'
@@ -125,8 +157,8 @@ export default function MapaScreen({
         </ScrollView>
       </View>
 
-      <View style={styles.mapaContenedor}>
-        <MapView
+      <View style={hayMapa ? styles.mapaContenedor : undefined}>
+        {hayMapa && <MapView
           style={styles.mapa}
           initialRegion={{
             latitude: ubicacion.lat,
@@ -135,17 +167,23 @@ export default function MapaScreen({
             longitudeDelta: 0.05,
           }}
         >
-          {canchas.map((cancha) => (
+          {unoPorLocal(canchas).map((cancha) => (
             <Marker
-              key={cancha.id}
+              key={cancha.localId}
               coordinate={{ latitude: cancha.local.lat, longitude: cancha.local.lng }}
               title={cancha.local.nombre}
               description={`${DEPORTE_LABEL[cancha.tipoDeporte]} · ${cancha.distanciaKm.toFixed(1)} km`}
-              onPress={() => onSeleccionarLocal(cancha.localId)}
+              onPress={() => onSeleccionarLocal(cancha.localId, cancha.id)}
               pinColor="#16a34a"
-            />
+            >
+              <View testID="precio-pin" className="rounded-xl border border-white bg-brand-dark px-2 py-1">
+                <Text className="text-xs font-extrabold text-white">
+                  Desde ${precioDesde(cancha).toLocaleString('es-CO')}
+                </Text>
+              </View>
+            </Marker>
           ))}
-        </MapView>
+        </MapView>}
         {cargando && <ActivityIndicator color="#22c55e" style={styles.overlay} />}
       </View>
 
@@ -158,7 +196,8 @@ export default function MapaScreen({
           {canchas.map((cancha) => (
             <Pressable
               key={cancha.id}
-              onPress={() => onSeleccionarLocal(cancha.localId)}
+              accessibilityRole="button"
+              onPress={() => onSeleccionarLocal(cancha.localId, cancha.id)}
               className="rounded-2xl border border-slate-200 bg-white p-3"
             >
               <View className="flex-row items-start justify-between gap-2">
@@ -170,10 +209,12 @@ export default function MapaScreen({
               <Text className="mt-0.5 text-xs text-slate-500">{cancha.local.direccionTexto}</Text>
               <View className="mt-2 flex-row items-center justify-between">
                 <Text className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700">
-                  {DEPORTE_LABEL[cancha.tipoDeporte]}
+                  {cancha.nombre
+                    ? `${cancha.canchaNombre} · ${DEPORTE_LABEL[cancha.tipoDeporte]}`
+                    : cancha.canchaNombre}
                 </Text>
                 <Text className="text-sm font-extrabold text-brand-dark">
-                  Desde ${cancha.tarifaDiurna.toLocaleString('es-CO')}
+                  Desde ${precioDesde(cancha).toLocaleString('es-CO')}
                   <Text className="text-[10px] font-bold text-slate-500">/h</Text>
                 </Text>
               </View>

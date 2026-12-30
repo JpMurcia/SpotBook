@@ -1,0 +1,2 @@
+ALTER TABLE "reservas" DROP CONSTRAINT "reservas_turno_id_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "reservas_turno_confirmada_unica" ON "reservas" USING btree ("turno_id") WHERE "reservas"."estado" = 'confirmada';

@@ -8,7 +8,7 @@ import { GenerarTurnosForm } from '@/components/GenerarTurnosForm';
 export interface CanchaAgenda {
   id: string;
   localNombre: string;
-  tipoDeporte: string;
+  canchaNombre: string;
 }
 
 interface TurnoAgenda {
@@ -18,13 +18,6 @@ interface TurnoAgenda {
   estado: 'disponible' | 'reservado' | 'bloqueado';
   motivoBloqueo: string | null;
 }
-
-const DEPORTE_LABEL: Record<string, string> = {
-  futbol_5: 'Fútbol 5',
-  futbol_7: 'Fútbol 7',
-  futbol_11: 'Fútbol 11',
-  voleibol: 'Voleibol',
-};
 
 const ESTADO_ESTILO: Record<TurnoAgenda['estado'], string> = {
   disponible: 'border-dashed border-brand/40 bg-brand/5 text-brand-dark hover:bg-brand/10 cursor-pointer',
@@ -132,7 +125,7 @@ export function AgendaGrid({
             >
               {canchas.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.localNombre} · {DEPORTE_LABEL[c.tipoDeporte] ?? c.tipoDeporte}
+                  {c.localNombre} · {c.canchaNombre}
                 </option>
               ))}
             </select>
@@ -181,7 +174,7 @@ export function AgendaGrid({
                 <th className="w-16" />
                 {canchas.map((c) => (
                   <th key={c.id} className="px-1 pb-1 text-left text-xs font-bold text-slate-900">
-                    {c.localNombre} · {DEPORTE_LABEL[c.tipoDeporte] ?? c.tipoDeporte}
+                    {c.localNombre} · {c.canchaNombre}
                   </th>
                 ))}
               </tr>

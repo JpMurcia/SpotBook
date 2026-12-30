@@ -5,7 +5,7 @@ import {
   CrearReservaInput,
   CrearReservaResponse,
   CrearSolicitudCancelacionInput,
-  ReservaConDetalle,
+  ReservaPropia,
   SolicitudCancelacion,
 } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
@@ -33,7 +33,8 @@ export class ReservasController {
   @ApiOperation({ summary: 'Reservar un turno disponible (genera el enlace de WhatsApp)' })
   @ApiBody({ schema: zodSchema(CrearReservaInput) })
   @ApiResponse({ status: 201, description: 'Reserva creada', schema: zodSchema(CrearReservaResponse) })
-  @ApiResponse({ status: 409, description: 'El turno ya fue reservado' })
+  @ApiResponse({ status: 404, description: 'Turno inexistente o de un local sin aprobar' })
+  @ApiResponse({ status: 409, description: 'El turno ya fue reservado o ya pasó' })
   crear(
     @Req() req: AuthedRequest,
     @Body(new ZodValidationPipe(CrearReservaInput)) body: CrearReservaInput,
@@ -43,7 +44,7 @@ export class ReservasController {
 
   @Get('me')
   @ApiOperation({ summary: 'Listar mis reservas, con local/cancha/fecha/hora ya resueltos' })
-  @ApiResponse({ status: 200, description: 'Reservas del jugador autenticado', schema: { type: 'array', items: zodSchema(ReservaConDetalle) } })
+  @ApiResponse({ status: 200, description: 'Reservas del jugador autenticado', schema: { type: 'array', items: zodSchema(ReservaPropia) } })
   misReservas(@Req() req: AuthedRequest) {
     return this.reservasService.misReservas(req.user.sub);
   }
@@ -53,6 +54,7 @@ export class ReservasController {
   @ApiParam({ name: 'id', description: 'ID de la reserva' })
   @ApiBody({ schema: zodSchema(CrearSolicitudCancelacionInput) })
   @ApiResponse({ status: 201, description: 'Solicitud creada', schema: zodSchema(SolicitudCancelacion) })
+  @ApiResponse({ status: 409, description: 'Reserva cancelada, turno pasado o solicitud ya pendiente' })
   solicitarCancelacion(
     @Req() req: AuthedRequest,
     @Param('id') id: string,

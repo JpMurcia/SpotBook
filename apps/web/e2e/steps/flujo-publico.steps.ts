@@ -49,11 +49,15 @@ Then(
 );
 
 Then(
-  exact('se muestra el horario "08:00" como disponible para la cancha correspondiente'),
+  exact('se muestra el horario "23:59" como disponible para la cancha correspondiente'),
   async ({ page }) => {
-    await test.expect(page.getByText('08:00', { exact: true })).toBeVisible();
+    await test.expect(page.getByText('23:59', { exact: true })).toBeVisible();
   },
 );
+
+Then(exact('no se ofrece el horario "00:00", que ya pasó'), async ({ page }) => {
+  await test.expect(page.getByText('00:00', { exact: true })).toHaveCount(0);
+});
 
 Given(exact('POST /locales/:id/visitas responde con un error 500 simulado'), async ({ worker }) => {
   worker.use(
@@ -116,4 +120,8 @@ Then(exact('bajo el nombre de esa cancha se muestra "Sin horarios disponibles ho
 
 Given(exact('GET /locales/:id responde MOCK_LOCAL_DETALLE_500'), async ({ worker }) => {
   worker.use(http.get(`${API_URL}/locales/:id`, () => respond(MOCK_LOCAL_DETALLE_500)));
+});
+
+Then(exact('la cancha muestra su superficie y medidas'), async ({ page }) => {
+  await test.expect(page.getByText('Sintética · 40 x 20 m')).toBeVisible();
 });

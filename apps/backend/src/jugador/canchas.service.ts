@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, ilike, or, sql } from 'drizzle-orm';
 import { canchas, locales, type Db } from '@spotbook/database';
 import type { BuscarCanchasQuery, CanchaConDistancia } from '@spotbook/shared-types';
+import { canchaNombreSql } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
 
 @Injectable()
@@ -31,8 +32,12 @@ export class CanchasService {
         id: canchas.id,
         localId: canchas.localId,
         tipoDeporte: canchas.tipoDeporte,
+        canchaNombre: canchaNombreSql,
         tarifaDiurna: canchas.tarifaDiurna,
         tarifaNocturna: canchas.tarifaNocturna,
+        nombre: canchas.nombre,
+        superficie: canchas.superficie,
+        dimensiones: canchas.dimensiones,
         localNombre: locales.nombre,
         localDireccion: locales.direccionTexto,
         localLat,
@@ -48,6 +53,10 @@ export class CanchasService {
       id: fila.id,
       localId: fila.localId,
       tipoDeporte: fila.tipoDeporte,
+      canchaNombre: fila.canchaNombre,
+      nombre: fila.nombre,
+      superficie: fila.superficie,
+      dimensiones: fila.dimensiones,
       tarifaDiurna: Number(fila.tarifaDiurna),
       tarifaNocturna: Number(fila.tarifaNocturna),
       local: {

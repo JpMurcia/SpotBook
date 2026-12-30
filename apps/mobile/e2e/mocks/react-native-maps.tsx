@@ -7,7 +7,9 @@ import { Pressable, Text, View } from 'react-native';
 export function Marker({
   title,
   onPress,
+  children,
 }: {
+  children?: React.ReactNode;
   title?: string;
   description?: string;
   coordinate?: { latitude: number; longitude: number };
@@ -17,6 +19,7 @@ export function Marker({
   return (
     <Pressable onPress={onPress} accessibilityRole="button">
       <Text>{title}</Text>
+      {children}
     </Pressable>
   );
 }

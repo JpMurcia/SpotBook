@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Sidebar } from '@/components/Sidebar';
+import { Panel } from '@/components/Panel';
 
 const NAV_ITEMS = [
   { href: '/propietario/dashboard', icon: '📊', label: 'Dashboard' },
@@ -10,11 +10,8 @@ const NAV_ITEMS = [
 
 export default function PropietarioLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-surface-light">
-      <Sidebar items={NAV_ITEMS} subtitle="PANEL PROPIETARIO" />
-      <div className="flex-1 px-8 py-8">
-        <div className="mx-auto max-w-3xl">{children}</div>
-      </div>
-    </div>
+    <Panel rol="propietario" items={NAV_ITEMS} subtitle="PANEL PROPIETARIO" ancho="max-w-3xl">
+      {children}
+    </Panel>
   );
 }

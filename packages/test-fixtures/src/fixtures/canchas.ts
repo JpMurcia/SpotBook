@@ -8,6 +8,10 @@ export const MOCK_BUSCAR_CANCHAS_OK = fixture('MOCK_BUSCAR_CANCHAS_OK', 200, [
     tipoDeporte: 'futbol_5',
     tarifaDiurna: 80000,
     tarifaNocturna: 100000,
+    nombre: null,
+    superficie: null,
+    dimensiones: null,
+    canchaNombre: 'Fútbol 5',
     local: {
       id: '1a000000-0000-0000-0000-000000000001',
       nombre: 'Cancha El Bosque',
@@ -30,3 +34,18 @@ export const MOCK_BUSCAR_CANCHAS_400 = fixture<ErrorResponse>('MOCK_BUSCAR_CANCH
   message: ['lat: Number must be less than or equal to 90'],
   error: 'Bad Request',
 });
+
+const RESULTADO_FUTBOL = MOCK_BUSCAR_CANCHAS_OK.body[0];
+
+/** Dos canchas del mismo local: en el mapa deben ser un solo pin (011). */
+export const MOCK_BUSCAR_CANCHAS_DOS = fixture('MOCK_BUSCAR_CANCHAS_DOS', 200, [
+  RESULTADO_FUTBOL,
+  CanchaConDistancia.parse({
+    ...RESULTADO_FUTBOL,
+    id: 'c1a00000-0000-0000-0000-000000000002',
+    tipoDeporte: 'voleibol',
+    tarifaDiurna: 40000,
+    tarifaNocturna: 55000,
+    canchaNombre: 'Voleibol',
+  }),
+]);

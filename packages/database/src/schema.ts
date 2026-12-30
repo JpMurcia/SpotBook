@@ -4,6 +4,7 @@ import {
   pgEnum,
   uuid,
   text,
+  varchar,
   integer,
   numeric,
   date,
@@ -12,6 +13,7 @@ import {
   serial,
   primaryKey,
   unique,
+  uniqueIndex,
   index,
   customType,
 } from 'drizzle-orm/pg-core';
@@ -34,6 +36,7 @@ export const tipoDeporteEnum = pgEnum('tipo_deporte', [
   'futbol_7',
   'futbol_11',
   'voleibol',
+  'padel',
 ]);
 export const estadoTurnoEnum = pgEnum('estado_turno', ['disponible', 'reservado', 'bloqueado']);
 export const estadoReservaEnum = pgEnum('estado_reserva', ['confirmada', 'cancelada']);
@@ -129,6 +132,13 @@ export const localServicios = pgTable(
   }),
 );
 
+export const superficieCanchaEnum = pgEnum('superficie_cancha', [
+  'sintetica',
+  'cesped',
+  'madera',
+  'arena',
+]);
+
 export const canchas = pgTable('canchas', {
   id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
   localId: uuid('local_id')
@@ -137,6 +147,9 @@ export const canchas = pgTable('canchas', {
   tipoDeporte: tipoDeporteEnum('tipo_deporte').notNull(),
   tarifaDiurna: numeric('tarifa_diurna', { precision: 10, scale: 2 }).notNull(),
   tarifaNocturna: numeric('tarifa_nocturna', { precision: 10, scale: 2 }).notNull(),
+  nombre: varchar('nombre', { length: 60 }),
+  superficie: superficieCanchaEnum('superficie'),
+  dimensiones: varchar('dimensiones', { length: 40 }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -172,22 +185,31 @@ export const visitasEnlacePublico = pgTable(
   }),
 );
 
-export const reservas = pgTable('reservas', {
-  id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
-  turnoId: uuid('turno_id')
-    .notNull()
-    .unique()
-    .references(() => turnos.id),
-  jugadorId: uuid('jugador_id')
-    .notNull()
-    .references(() => usuarios.id),
-  estado: estadoReservaEnum('estado').notNull().default('confirmada'),
-  /** Visita del enlace público que originó esta reserva, si la hubo (atribución de mejor esfuerzo, ver specs/005-enlace-publico-qr/research.md §5). */
-  origenVisitaId: uuid('origen_visita_id').references(() => visitasEnlacePublico.id, {
-    onDelete: 'set null',
+export const reservas = pgTable(
+  'reservas',
+  {
+    id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),
+    turnoId: uuid('turno_id')
+      .notNull()
+      .references(() => turnos.id),
+    jugadorId: uuid('jugador_id')
+      .notNull()
+      .references(() => usuarios.id),
+    estado: estadoReservaEnum('estado').notNull().default('confirmada'),
+    /** Visita del enlace público que originó esta reserva, si la hubo (atribución de mejor esfuerzo, ver specs/005-enlace-publico-qr/research.md §5). */
+    origenVisitaId: uuid('origen_visita_id').references(() => visitasEnlacePublico.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    // Un turno liberado por cancelación se puede volver a reservar: la unicidad solo aplica a
+    // la reserva vigente, las canceladas se conservan como historial (009, FR-001).
+    turnoConfirmadaUnica: uniqueIndex('reservas_turno_confirmada_unica')
+      .on(t.turnoId)
+      .where(sql`${t.estado} = 'confirmada'`),
   }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+);
 
 export const solicitudesCancelacion = pgTable('solicitudes_cancelacion', {
   id: uuid('id').primaryKey().default(sql`gen_random_uuid()`),

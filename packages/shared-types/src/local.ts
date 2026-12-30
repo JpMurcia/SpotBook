@@ -64,7 +64,10 @@ export const ActualizarLocalInput = z
 export type ActualizarLocalInput = z.infer<typeof ActualizarLocalInput>;
 
 export const AgregarFotoInput = z.object({
-  url: z.string().url(),
+  url: z
+    .string()
+    .url('La URL no es válida')
+    .regex(/^https?:\/\//i, 'La URL debe empezar por http:// o https://'),
 });
 export type AgregarFotoInput = z.infer<typeof AgregarFotoInput>;
 

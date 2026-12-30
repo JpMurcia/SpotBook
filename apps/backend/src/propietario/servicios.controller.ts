@@ -1,7 +1,7 @@
-import { Body, Controller, Param, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ActualizarServiciosInput } from '@spotbook/shared-types';
+import { ActualizarServiciosInput, TipoServicio } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -22,6 +22,14 @@ interface AuthedRequest extends Request {
 @Roles('propietario')
 export class ServiciosController {
   constructor(private readonly serviciosService: ServiciosService) {}
+
+  @Get(':id/servicios')
+  @ApiOperation({ summary: 'Listar los servicios actuales de un local propio' })
+  @ApiParam({ name: 'id', description: 'ID del local' })
+  @ApiResponse({ status: 200, description: 'Servicios del local', schema: { type: 'array', items: zodSchema(TipoServicio) } })
+  listar(@Req() req: AuthedRequest, @Param('id') id: string) {
+    return this.serviciosService.listar(req.user.sub, id);
+  }
 
   @Put(':id/servicios')
   @ApiOperation({ summary: 'Reemplazar la lista de servicios/amenidades de un local' })

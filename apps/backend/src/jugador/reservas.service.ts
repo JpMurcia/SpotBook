@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import {
   canchas,
   locales,
@@ -15,7 +15,9 @@ import type {
   CrearReservaResponse,
   CrearSolicitudCancelacionInput,
 } from '@spotbook/shared-types';
+import { canchaNombreSql, columnasCancha } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
+import { turnoYaPaso } from '../common/turno-pasado.util';
 import { buildWhatsappLink } from '../common/whatsapp-link.util';
 import { WhatsappNotificacionesService } from '../common/whatsapp/whatsapp-notificaciones.service';
 
@@ -33,9 +35,16 @@ export class ReservasService {
       if (turno.estado !== 'disponible') {
         throw new ConflictException('El turno ya no está disponible');
       }
+      if (turnoYaPaso(turno.fecha, turno.horaInicio)) {
+        throw new ConflictException('El turno ya pasó');
+      }
 
-      const [cancha] = await tx.select().from(canchas).where(eq(canchas.id, turno.canchaId)).limit(1);
+      const [cancha] = await tx.select(columnasCancha).from(canchas).where(eq(canchas.id, turno.canchaId)).limit(1);
       const [local] = await tx.select().from(locales).where(eq(locales.id, cancha.localId)).limit(1);
+      // Mismo 404 que un turno inexistente: un local sin aprobar no es público (001, FR-012).
+      if (local.estadoAprobacion !== 'aprobado') {
+        throw new NotFoundException('Turno no encontrado');
+      }
       const [propietario] = await tx
         .select()
         .from(usuarios)
@@ -73,7 +82,7 @@ export class ReservasService {
 
       const whatsappLink = buildWhatsappLink({
         telefonoPropietario: propietario.telefono,
-        nombreCancha: `${local.nombre} - ${cancha.tipoDeporte}`,
+        nombreCancha: `${local.nombre} - ${cancha.canchaNombre}`,
         fecha: turno.fecha,
         horaInicio: turno.horaInicio,
       });
@@ -88,7 +97,7 @@ export class ReservasService {
         reservaId: resultado.reserva.id,
         propietarioId: resultado.propietario.id,
         telefonoPropietario: resultado.propietario.telefono,
-        nombreCancha: `${resultado.local.nombre} - ${resultado.cancha.tipoDeporte}`,
+        nombreCancha: `${resultado.local.nombre} - ${resultado.cancha.canchaNombre}`,
         fecha: resultado.turno.fecha,
         horaInicio: resultado.turno.horaInicio,
       })
@@ -107,6 +116,7 @@ export class ReservasService {
         createdAt: reservas.createdAt,
         localNombre: locales.nombre,
         tipoDeporte: canchas.tipoDeporte,
+        canchaNombre: canchaNombreSql,
         fecha: turnos.fecha,
         horaInicio: turnos.horaInicio,
       })
@@ -117,7 +127,26 @@ export class ReservasService {
       .where(eq(reservas.jugadorId, jugadorId))
       .orderBy(turnos.fecha, turnos.horaInicio);
 
-    return filas.map((fila) => ({ ...fila, horaInicio: fila.horaInicio.slice(0, 5) }));
+    const solicitudes = await this.db
+      .select({
+        reservaId: solicitudesCancelacion.reservaId,
+        estado: solicitudesCancelacion.estado,
+      })
+      .from(solicitudesCancelacion)
+      .innerJoin(reservas, eq(solicitudesCancelacion.reservaId, reservas.id))
+      .where(eq(reservas.jugadorId, jugadorId))
+      .orderBy(desc(solicitudesCancelacion.createdAt));
+    // Vienen de la más reciente a la más antigua: la primera de cada reserva es la vigente.
+    const vigente = new Map<string, (typeof solicitudes)[number]['estado']>();
+    for (const s of solicitudes) {
+      if (!vigente.has(s.reservaId)) vigente.set(s.reservaId, s.estado);
+    }
+
+    return filas.map((fila) => ({
+      ...fila,
+      horaInicio: fila.horaInicio.slice(0, 5),
+      solicitudCancelacion: vigente.get(fila.id) ?? null,
+    }));
   }
 
   async solicitarCancelacion(
@@ -125,15 +154,45 @@ export class ReservasService {
     reservaId: string,
     input: CrearSolicitudCancelacionInput,
   ) {
-    const [reserva] = await this.db.select().from(reservas).where(eq(reservas.id, reservaId)).limit(1);
-    if (!reserva || reserva.jugadorId !== jugadorId) {
-      throw new ForbiddenException('No puedes solicitar la cancelación de esta reserva');
-    }
+    return this.db.transaction(async (tx) => {
+      // FOR UPDATE: dos solicitudes simultáneas sobre la misma reserva se serializan aquí.
+      const [reserva] = await tx
+        .select()
+        .from(reservas)
+        .where(eq(reservas.id, reservaId))
+        .limit(1)
+        .for('update');
+      if (!reserva || reserva.jugadorId !== jugadorId) {
+        throw new ForbiddenException('No puedes solicitar la cancelación de esta reserva');
+      }
+      if (reserva.estado !== 'confirmada') {
+        throw new ConflictException('La reserva ya está cancelada');
+      }
 
-    const [solicitud] = await this.db
-      .insert(solicitudesCancelacion)
-      .values({ reservaId, motivo: input.motivo ?? null })
-      .returning();
-    return solicitud;
+      const [turno] = await tx.select().from(turnos).where(eq(turnos.id, reserva.turnoId)).limit(1);
+      if (turnoYaPaso(turno.fecha, turno.horaInicio)) {
+        throw new ConflictException('No se puede cancelar un turno que ya pasó');
+      }
+
+      const [pendiente] = await tx
+        .select({ id: solicitudesCancelacion.id })
+        .from(solicitudesCancelacion)
+        .where(
+          and(
+            eq(solicitudesCancelacion.reservaId, reservaId),
+            eq(solicitudesCancelacion.estado, 'pendiente'),
+          ),
+        )
+        .limit(1);
+      if (pendiente) {
+        throw new ConflictException('Ya hay una solicitud de cancelación pendiente');
+      }
+
+      const [solicitud] = await tx
+        .insert(solicitudesCancelacion)
+        .values({ reservaId, motivo: input.motivo ?? null })
+        .returning();
+      return solicitud;
+    });
   }
 }

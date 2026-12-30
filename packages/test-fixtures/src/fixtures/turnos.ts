@@ -42,8 +42,12 @@ const TURNO_BLOQUEADO: TurnoListado = {
  * como dos nombres porque cada handler de flujo (jugador/propietario) la sirve por separado
  * (data-model.md, tabla de agrupación), no porque el backend devuelva algo distinto.
  */
+/** Vista del jugador/público, que oculta los turnos de hoy que ya pasaron (011): uno a las 23:59
+ * (siempre por venir) y otro a las 00:00 (siempre pasado), para que las pruebas no dependan de la
+ * hora en que corren. */
 export const MOCK_TURNOS_OK = fixture<TurnoListado[]>('MOCK_TURNOS_OK', 200, [
-  TURNO_DISPONIBLE,
+  { ...TURNO_DISPONIBLE, horaInicio: '23:59:00' },
+  { ...TURNO_DISPONIBLE, id: 'da000000-0000-0000-0000-000000000004', horaInicio: '00:00:00' },
   TURNO_RESERVADO,
   TURNO_BLOQUEADO,
 ]);
@@ -107,3 +111,7 @@ export const MOCK_LIBERAR_409 = fixture<ErrorResponse>('MOCK_LIBERAR_409', 409, 
   message: 'El turno no está bloqueado',
   error: 'Conflict',
 });
+
+export const MOCK_TURNOS_VOLEIBOL_OK = fixture<TurnoListado[]>('MOCK_TURNOS_VOLEIBOL_OK', 200, [
+  { ...TURNO_DISPONIBLE, id: 'da000000-0000-0000-0000-000000000005', horaInicio: '23:58:00' },
+]);

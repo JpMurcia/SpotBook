@@ -69,3 +69,69 @@ Feature: Login y búsqueda de canchas (mobile)
     When la jugadora toca "Confirmar" y el botón desaparece durante el Loading
     Then no es posible volver a tocar "Confirmar" mientras la primera solicitud sigue pendiente
     And al resolver, se registra una única llamada a POST /reservas
+
+  # 009-integridad-reservas-cancelacion, US2
+  Scenario: Solicitar la cancelación de una reserva futura
+    Given la jugadora está en Mis reservas
+    Then solo la reserva futura confirmada ofrece "Solicitar cancelación"
+    When la jugadora pide cancelarla con el motivo "Lluvia"
+    Then se envía el motivo y la reserva muestra "Cancelación pendiente"
+
+  Scenario: La solicitud de cancelación es rechazada por el servidor
+    Given la jugadora está en Mis reservas
+    And POST solicitudes-cancelacion responde MOCK_SOLICITAR_CANCELACION_409
+    When la jugadora pide cancelarla con el motivo "Lluvia"
+    Then se muestra el mensaje de error y puede reintentar
+
+  # 011-reserva-movil-completa
+  Scenario: Elegir otra cancha del mismo local
+    Given un local con fútbol 5 y voleibol, abierto desde la tarjeta de fútbol
+    When la jugadora elige "Voleibol" y toca su turno
+    Then el resumen de reserva es de "Voleibol"
+
+  Scenario: Llegar filtrando por voleibol preselecciona esa cancha
+    Given la búsqueda devuelve la cancha de voleibol de un local con dos deportes
+    When la jugadora abre el local
+    Then ve los turnos de "Voleibol"
+
+  Scenario: Dos canchas del mismo deporte se distinguen
+    Given el local tiene dos canchas de fútbol 5
+    When la jugadora abre el local
+    Then puede elegir entre "Fútbol 5 · 1" y "Fútbol 5 · 2"
+
+  Scenario: Un local sin canchas lo dice
+    Given el local no tiene canchas
+    When la jugadora abre el local
+    Then ve "Este local todavía no tiene canchas para reservar."
+
+  Scenario: Los turnos que ya pasaron no se ofrecen
+    Given la jugadora está en A4 Detalle de Local viendo un turno disponible
+    Then el turno de las 00:00 de hoy no aparece
+
+  Scenario: Contactar al local y llegar
+    Given la jugadora está en A4 Detalle de Local viendo un turno disponible
+    Then ofrece WhatsApp, Instagram y Cómo llegar, pero no Facebook ni correo
+    When la jugadora toca cada uno
+    Then se abren los enlaces del local
+
+  Scenario: Un solo pin por local con el precio desde
+    Given la búsqueda devuelve dos canchas del mismo local
+    Then el mapa tiene un solo pin con "Desde $40.000"
+
+  Scenario: La pestaña Buscar lleva al campo de búsqueda
+    Given la jugadora está en A3 Mapa con MOCK_BUSCAR_CANCHAS_OK
+    When la jugadora toca la pestaña "Buscar"
+    Then la pestaña "Buscar" queda activa y el campo de búsqueda toma el foco
+
+  # 013-catalogo-canchas
+  Scenario: La cancha se reconoce por su nombre en el detalle y en mis reservas
+    Given la jugadora está en A4 Detalle de Local viendo un turno disponible
+    Then ve la superficie y las medidas de la cancha
+    When vuelve y abre sus reservas
+    Then la reserva dice en qué cancha es
+
+  # 013, historia 2
+  Scenario: Filtrar el mapa por pádel
+    Given la jugadora está en el mapa
+    When toca el filtro "Pádel"
+    Then se busca con deporte=padel

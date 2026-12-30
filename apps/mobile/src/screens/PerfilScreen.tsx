@@ -44,7 +44,7 @@ export default function PerfilScreen({
         )}
       </View>
 
-      <Pressable
+      <Pressable accessibilityRole="button"
         onPress={onCerrarSesion}
         className="mt-8 h-12 items-center justify-center rounded-2xl border border-red-200 bg-red-50"
       >

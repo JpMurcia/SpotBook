@@ -51,6 +51,7 @@ export default function LoginScreen({
           Teléfono o correo
         </Text>
         <TextInput
+          accessibilityLabel="Teléfono o email"
           value={identificador}
           onChangeText={setIdentificador}
           placeholder="+57 300 000 0000"
@@ -64,6 +65,7 @@ export default function LoginScreen({
           Contraseña
         </Text>
         <TextInput
+          accessibilityLabel="Contraseña"
           value={password}
           onChangeText={setPassword}
           placeholder="••••••••"
@@ -78,7 +80,7 @@ export default function LoginScreen({
       {cargando ? (
         <ActivityIndicator className="mt-6" color="#22c55e" />
       ) : (
-        <Pressable
+        <Pressable accessibilityRole="button"
           className="mt-6 h-14 items-center justify-center rounded-2xl bg-brand"
           onPress={iniciarSesion}
           disabled={!identificador || !password}
@@ -87,7 +89,7 @@ export default function LoginScreen({
         </Pressable>
       )}
 
-      <Pressable className="mt-6 items-center" onPress={onIrARegistro}>
+      <Pressable accessibilityRole="button" className="mt-6 min-h-12 items-center justify-center" onPress={onIrARegistro}>
         <Text className="text-xs font-medium text-ink-subtle">
           ¿No tienes cuenta? <Text className="font-bold text-brand">Regístrate</Text>
         </Text>

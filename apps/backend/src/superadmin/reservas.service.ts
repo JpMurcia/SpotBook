@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq, inArray } from 'drizzle-orm';
 import { canchas, locales, reservas, turnos, usuarios, type Db } from '@spotbook/database';
 import type { ReservaConPropietario } from '@spotbook/shared-types';
+import { canchaNombreSql } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
 
 @Injectable()
@@ -25,6 +26,7 @@ export class ReservasService {
         localNombre: locales.nombre,
         canchaId: canchas.id,
         tipoDeporte: canchas.tipoDeporte,
+        canchaNombre: canchaNombreSql,
         fecha: turnos.fecha,
         horaInicio: turnos.horaInicio,
         propietarioId: locales.propietarioId,

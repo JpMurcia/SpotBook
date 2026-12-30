@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { canchas, locales, usuarios, type Db } from '@spotbook/database';
 import type { EstadoAprobacionLocal } from '@spotbook/shared-types';
 import { DB } from '../common/database.module';
+import { columnasCancha } from '../common/nombre-cancha';
 
 const PROYECCION = {
   id: locales.id,
@@ -47,7 +48,11 @@ export class LocalesService {
   async canchasDeLocal(localId: string) {
     const [local] = await this.db.select().from(locales).where(eq(locales.id, localId)).limit(1);
     if (!local) throw new NotFoundException('Local no encontrado');
-    return this.db.select().from(canchas).where(eq(canchas.localId, localId));
+    return this.db
+      .select(columnasCancha)
+      .from(canchas)
+      .where(eq(canchas.localId, localId))
+      .orderBy(canchas.createdAt, canchas.id);
   }
 
   async resolverAprobacion(localId: string, estado: 'aprobado' | 'rechazado') {

@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Query, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ResolverSolicitudCancelacionInput, SolicitudCancelacion } from '@spotbook/shared-types';
+import {
+  ResolverSolicitudCancelacionInput,
+  SolicitudCancelacion,
+  SolicitudCancelacionConDetalle,
+} from '@spotbook/shared-types';
 import type { EstadoSolicitudCancelacion } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
@@ -27,7 +31,7 @@ export class SolicitudesCancelacionController {
   @Get()
   @ApiOperation({ summary: 'Listar solicitudes de cancelación de mis locales' })
   @ApiQuery({ name: 'estado', required: false, enum: ['pendiente', 'aprobada', 'rechazada'] })
-  @ApiResponse({ status: 200, description: 'Solicitudes', schema: { type: 'array', items: zodSchema(SolicitudCancelacion) } })
+  @ApiResponse({ status: 200, description: 'Solicitudes', schema: { type: 'array', items: zodSchema(SolicitudCancelacionConDetalle) } })
   listar(@Req() req: AuthedRequest, @Query('estado') estado?: EstadoSolicitudCancelacion) {
     return this.solicitudesService.listar(req.user.sub, estado);
   }
@@ -37,6 +41,7 @@ export class SolicitudesCancelacionController {
   @ApiParam({ name: 'id', description: 'ID de la solicitud' })
   @ApiBody({ schema: zodSchema(ResolverSolicitudCancelacionInput) })
   @ApiResponse({ status: 200, description: 'Solicitud resuelta', schema: zodSchema(SolicitudCancelacion) })
+  @ApiResponse({ status: 409, description: 'La solicitud ya fue resuelta' })
   resolver(
     @Req() req: AuthedRequest,
     @Param('id') id: string,

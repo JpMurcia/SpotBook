@@ -36,10 +36,10 @@ services:
       - "3001:3001"
     volumes:
       - .:/repo
-      - /repo/node_modules
-      - /repo/apps/backend/node_modules
-      - /repo/packages/database/node_modules
-      - /repo/packages/shared-types/node_modules
+      - backend_nm_root:/repo/node_modules
+      - backend_nm_app:/repo/apps/backend/node_modules
+      - backend_nm_database:/repo/packages/database/node_modules
+      - backend_nm_types:/repo/packages/shared-types/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -57,12 +57,20 @@ services:
       - "3000:3000"
     volumes:
       - .:/repo
-      - /repo/node_modules
-      - /repo/apps/web/node_modules
-      - /repo/packages/shared-types/node_modules
+      - web_nm_root:/repo/node_modules
+      - web_nm_app:/repo/apps/web/node_modules
+      - web_nm_types:/repo/packages/shared-types/node_modules
     depends_on:
       - backend
     profiles: ["full"]
 
 volumes:
   postgres_data:
+  # node_modules con nombre: evita crear un volumen anónimo nuevo en cada recreación
+  backend_nm_root:
+  backend_nm_app:
+  backend_nm_database:
+  backend_nm_types:
+  web_nm_root:
+  web_nm_app:
+  web_nm_types:

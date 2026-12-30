@@ -15,10 +15,18 @@ export type Reserva = z.infer<typeof Reserva>;
 export const ReservaConDetalle = Reserva.extend({
   localNombre: z.string(),
   tipoDeporte: TipoDeporte,
+  canchaNombre: z.string(),
   fecha: z.string(),
   horaInicio: z.string(),
 });
 export type ReservaConDetalle = z.infer<typeof ReservaConDetalle>;
+
+/** Lo que devuelve `GET /reservas/me`: además, el estado de la solicitud de cancelación más
+ * reciente de la reserva, o `null` si nunca se pidió (009, FR-005). */
+export const ReservaPropia = ReservaConDetalle.extend({
+  solicitudCancelacion: EstadoSolicitudCancelacion.nullable(),
+});
+export type ReservaPropia = z.infer<typeof ReservaPropia>;
 
 /** Reserva de un local propio (vista del propietario) con el contacto del jugador que la hizo —
  * mismos datos que ya recibe hoy por WhatsApp al confirmarse (008, US6). */
@@ -59,6 +67,17 @@ export const SolicitudCancelacion = z.object({
   resueltoAt: z.coerce.date().nullable(),
 });
 export type SolicitudCancelacion = z.infer<typeof SolicitudCancelacion>;
+
+/** Solicitud con lo que el propietario necesita para decidir (009, FR-007). */
+export const SolicitudCancelacionConDetalle = SolicitudCancelacion.extend({
+  localNombre: z.string(),
+  tipoDeporte: TipoDeporte,
+  canchaNombre: z.string(),
+  fecha: z.string(),
+  horaInicio: z.string(),
+  jugadorNombre: z.string(),
+});
+export type SolicitudCancelacionConDetalle = z.infer<typeof SolicitudCancelacionConDetalle>;
 
 export const CrearSolicitudCancelacionInput = z.object({
   motivo: z.string().optional(),

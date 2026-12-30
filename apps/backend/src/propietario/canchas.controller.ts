@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ActualizarCanchaInput, Cancha, CrearCanchaInput } from '@spotbook/shared-types';
+import { ActualizarCanchaInput, CanchaConNombre, CrearCanchaInput } from '@spotbook/shared-types';
 import { JwtAuthGuard, type AuthUser } from '../common/guards/jwt-auth.guard';
 import { Roles } from '../common/guards/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -26,7 +26,7 @@ export class CanchasController {
   @Get('locales/:id/canchas')
   @ApiOperation({ summary: 'Listar las canchas de un local propio' })
   @ApiParam({ name: 'id', description: 'ID del local' })
-  @ApiResponse({ status: 200, description: 'Canchas del local', schema: { type: 'array', items: zodSchema(Cancha) } })
+  @ApiResponse({ status: 200, description: 'Canchas del local', schema: { type: 'array', items: zodSchema(CanchaConNombre) } })
   listarPorLocal(@Req() req: AuthedRequest, @Param('id') localId: string) {
     return this.canchasService.listarPorLocal(req.user.sub, localId);
   }
@@ -35,7 +35,7 @@ export class CanchasController {
   @ApiOperation({ summary: 'Crear una cancha dentro de un local propio' })
   @ApiParam({ name: 'id', description: 'ID del local' })
   @ApiBody({ schema: zodSchema(CrearCanchaInput) })
-  @ApiResponse({ status: 201, description: 'Cancha creada', schema: zodSchema(Cancha) })
+  @ApiResponse({ status: 201, description: 'Cancha creada', schema: zodSchema(CanchaConNombre) })
   crear(
     @Req() req: AuthedRequest,
     @Param('id') localId: string,
@@ -45,15 +45,15 @@ export class CanchasController {
   }
 
   @Patch('canchas/:id')
-  @ApiOperation({ summary: 'Actualizar tarifas de una cancha propia' })
+  @ApiOperation({ summary: 'Actualizar tarifas y datos de una cancha propia' })
   @ApiParam({ name: 'id', description: 'ID de la cancha' })
   @ApiBody({ schema: zodSchema(ActualizarCanchaInput) })
-  @ApiResponse({ status: 200, description: 'Tarifas actualizadas', schema: zodSchema(Cancha) })
-  actualizarTarifas(
+  @ApiResponse({ status: 200, description: 'Cancha actualizada', schema: zodSchema(CanchaConNombre) })
+  actualizar(
     @Req() req: AuthedRequest,
     @Param('id') canchaId: string,
     @Body(new ZodValidationPipe(ActualizarCanchaInput)) body: ActualizarCanchaInput,
   ) {
-    return this.canchasService.actualizarTarifas(req.user.sub, canchaId, body);
+    return this.canchasService.actualizar(req.user.sub, canchaId, body);
   }
 }

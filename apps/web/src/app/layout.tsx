@@ -3,13 +3,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SpotBook — Reserva canchas de fútbol y voleibol',
+  title: 'SpotBook — Reserva canchas de fútbol, voleibol y pádel',
   description:
-    'Encuentra y reserva canchas sintéticas de fútbol (5, 7, 11) y voleibol cerca de ti. Busca en el mapa, elige tu turno y confirma en minutos.',
+    'Encuentra y reserva canchas de fútbol (5, 7, 11), voleibol y pádel cerca de ti. Busca en el mapa, elige tu turno y confirma en minutos.',
   openGraph: {
-    title: 'SpotBook — Reserva canchas de fútbol y voleibol',
+    title: 'SpotBook — Reserva canchas de fútbol, voleibol y pádel',
     description:
-      'Encuentra y reserva canchas sintéticas de fútbol y voleibol cerca de ti, en minutos.',
+      'Encuentra y reserva canchas de fútbol, voleibol y pádel cerca de ti, en minutos.',
     type: 'website',
   },
 };

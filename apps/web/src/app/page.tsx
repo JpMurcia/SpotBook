@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-const DEPORTES = ['Fútbol 5', 'Fútbol 7', 'Fútbol 11', 'Voleibol'];
+const DEPORTES = ['Fútbol 5', 'Fútbol 7', 'Fútbol 11', 'Voleibol', 'Pádel'];
 
 export default function HomePage() {
   return (
@@ -14,7 +14,7 @@ export default function HomePage() {
           Reserva tu cancha en minutos
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
-          Busca canchas sintéticas de fútbol y voleibol cerca de ti, elige tu turno y
+          Busca canchas sintéticas de fútbol, voleibol y pádel cerca de ti, elige tu turno y
           confirma — te contactamos por WhatsApp con el local.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -37,8 +37,14 @@ export default function HomePage() {
             reservas desde un solo panel.
           </p>
           <Link
+            href="/registro"
+            className="mt-6 mr-3 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white"
+          >
+            Registrar mi local
+          </Link>
+          <Link
             href="/login"
-            className="mt-6 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-surface-dark transition-colors hover:bg-brand-dark hover:text-white"
+            className="mt-3 inline-block rounded-lg border border-white/20 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
           >
             Ingresar como propietario o administrador
           </Link>

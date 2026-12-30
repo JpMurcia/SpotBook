@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import {
   canchas,
   fotosLocal,
@@ -11,6 +11,7 @@ import {
   type Db,
 } from '@spotbook/database';
 import { buildWhatsappContactoLink } from '../common/whatsapp-link.util';
+import { columnasCancha } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
 
 @Injectable()
@@ -20,25 +21,35 @@ export class LocalesService {
   async obtenerDetalle(id: string) {
     const local = await this.assertAprobado(id);
 
-    const [fotos, serviciosLocal, canchasLocal, [propietario]] = await Promise.all([
+    const [fotos, serviciosLocal, canchasLocal, [propietario], [ubicacion]] = await Promise.all([
       this.db.select().from(fotosLocal).where(eq(fotosLocal.localId, id)),
       this.db
         .select({ nombre: servicios.nombre })
         .from(localServicios)
         .innerJoin(servicios, eq(localServicios.servicioId, servicios.id))
         .where(eq(localServicios.localId, id)),
-      this.db.select().from(canchas).where(eq(canchas.localId, id)),
+      // Orden estable: la app numera las canchas del mismo deporte según llegan.
+      this.db.select(columnasCancha).from(canchas).where(eq(canchas.localId, id)).orderBy(canchas.createdAt, canchas.id),
       this.db
         .select({ telefono: usuarios.telefono })
         .from(usuarios)
         .where(eq(usuarios.id, local.propietarioId))
         .limit(1),
+      this.db
+        .select({
+          lat: sql<string>`ST_Y(${locales.ubicacion}::geometry)`,
+          lng: sql<string>`ST_X(${locales.ubicacion}::geometry)`,
+        })
+        .from(locales)
+        .where(eq(locales.id, id)),
     ]);
 
     return {
       id: local.id,
       nombre: local.nombre,
       direccionTexto: local.direccionTexto,
+      lat: Number(ubicacion.lat),
+      lng: Number(ubicacion.lng),
       ciudad: local.ciudad,
       correoContacto: local.correoContacto,
       instagram: local.instagram,

@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import {
   canchas,
@@ -6,12 +6,14 @@ import {
   reservas,
   solicitudesCancelacion,
   turnos,
+  usuarios,
   type Db,
 } from '@spotbook/database';
 import type {
   EstadoSolicitudCancelacion,
   ResolverSolicitudCancelacionInput,
 } from '@spotbook/shared-types';
+import { canchaNombreSql } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
 
 @Injectable()
@@ -22,7 +24,7 @@ export class SolicitudesCancelacionService {
     const condiciones = [eq(locales.propietarioId, propietarioId)];
     if (estado) condiciones.push(eq(solicitudesCancelacion.estado, estado));
 
-    return this.db
+    const filas = await this.db
       .select({
         id: solicitudesCancelacion.id,
         reservaId: solicitudesCancelacion.reservaId,
@@ -30,13 +32,23 @@ export class SolicitudesCancelacionService {
         motivo: solicitudesCancelacion.motivo,
         createdAt: solicitudesCancelacion.createdAt,
         resueltoAt: solicitudesCancelacion.resueltoAt,
+        localNombre: locales.nombre,
+        tipoDeporte: canchas.tipoDeporte,
+        canchaNombre: canchaNombreSql,
+        fecha: turnos.fecha,
+        horaInicio: turnos.horaInicio,
+        jugadorNombre: usuarios.nombre,
       })
       .from(solicitudesCancelacion)
       .innerJoin(reservas, eq(solicitudesCancelacion.reservaId, reservas.id))
       .innerJoin(turnos, eq(reservas.turnoId, turnos.id))
       .innerJoin(canchas, eq(turnos.canchaId, canchas.id))
       .innerJoin(locales, eq(canchas.localId, locales.id))
-      .where(and(...condiciones));
+      .innerJoin(usuarios, eq(reservas.jugadorId, usuarios.id))
+      .where(and(...condiciones))
+      .orderBy(turnos.fecha, turnos.horaInicio);
+
+    return filas.map((fila) => ({ ...fila, horaInicio: fila.horaInicio.slice(0, 5) }));
   }
 
   async resolver(propietarioId: string, solicitudId: string, input: ResolverSolicitudCancelacionInput) {
@@ -63,8 +75,15 @@ export class SolicitudesCancelacionService {
       const [solicitud] = await tx
         .update(solicitudesCancelacion)
         .set({ estado: input.estado, resueltoAt: new Date() })
-        .where(eq(solicitudesCancelacion.id, solicitudId))
+        // La condición sobre 'pendiente' impide resolver dos veces, también en paralelo.
+        .where(
+          and(
+            eq(solicitudesCancelacion.id, solicitudId),
+            eq(solicitudesCancelacion.estado, 'pendiente'),
+          ),
+        )
         .returning();
+      if (!solicitud) throw new ConflictException('La solicitud ya fue resuelta');
 
       if (input.estado === 'aprobada') {
         await tx

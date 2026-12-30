@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import FotosDelLocal from '@/components/FotosDelLocal';
+import ServiciosDelLocal from '@/components/ServiciosDelLocal';
 
 interface LocalPropio {
   id: string;
@@ -31,6 +33,9 @@ export default function EditarLocalPage() {
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [encontrado, setEncontrado] = useState(false);
+  const [lat, setLat] = useState('');
+  const [lng, setLng] = useState('');
   const [mensaje, setMensaje] = useState<string | null>(null);
 
   const [nombre, setNombre] = useState('');
@@ -50,6 +55,9 @@ export default function EditarLocalPage() {
           setError('Local no encontrado entre tus locales.');
           return;
         }
+        setEncontrado(true);
+        setLat(String(local.lat));
+        setLng(String(local.lng));
         setNombre(local.nombre);
         setDireccionTexto(local.direccionTexto);
         setCiudad(local.ciudad ?? '');
@@ -64,13 +72,21 @@ export default function EditarLocalPage() {
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
-    setGuardando(true);
     setError(null);
     setMensaje(null);
+    const latitud = Number(lat);
+    const longitud = Number(lng);
+    if (!lat.trim() || !(Math.abs(latitud) <= 90) || !lng.trim() || !(Math.abs(longitud) <= 180)) {
+      setError('Revisa la ubicación: latitud entre -90 y 90, longitud entre -180 y 180 (con punto decimal).');
+      return;
+    }
+    setGuardando(true);
     try {
       await api.actualizarLocal(params.id, {
         nombre,
         direccionTexto,
+        lat: latitud,
+        lng: longitud,
         ciudad: ciudad.trim() || undefined,
         whatsappDirecto: whatsappDirecto.trim() || undefined,
         correoContacto: correoContacto.trim() || undefined,
@@ -86,10 +102,11 @@ export default function EditarLocalPage() {
   }
 
   if (cargando) return <p className="text-sm text-ink-muted">Cargando...</p>;
+  if (!encontrado) return <p className="text-sm text-red-600">{error}</p>;
 
   return (
     <div className="mx-auto max-w-lg">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold text-slate-900">Gestión del local</h1>
         <Link
           href={`/local/${params.id}`}
@@ -102,9 +119,6 @@ export default function EditarLocalPage() {
       <p className="mt-1 text-sm text-ink-muted">
         Esta información se muestra a los jugadores en la página pública del local.
       </p>
-
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-      {mensaje && <p className="mt-4 text-sm font-medium text-brand-dark">{mensaje}</p>}
 
       <form onSubmit={guardar} className="mt-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <label className="flex flex-col gap-1">
@@ -120,6 +134,16 @@ export default function EditarLocalPage() {
             required
           />
         </label>
+        <div className="flex gap-3">
+          <label className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={labelClass}>Latitud</span>
+            <input className={`${inputClass} w-full`} inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} />
+          </label>
+          <label className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={labelClass}>Longitud</span>
+            <input className={`${inputClass} w-full`} inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} />
+          </label>
+        </div>
         <label className="flex flex-col gap-1">
           <span className={labelClass}>Ciudad</span>
           <input
@@ -167,10 +191,15 @@ export default function EditarLocalPage() {
           />
         </label>
 
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {mensaje && <p role="status" className="text-sm font-medium text-brand-dark">{mensaje}</p>}
         <button type="submit" disabled={guardando} className={buttonClass}>
           {guardando ? 'Guardando...' : 'Guardar cambios'}
         </button>
       </form>
+
+      <ServiciosDelLocal localId={params.id} />
+      <FotosDelLocal localId={params.id} />
     </div>
   );
 }

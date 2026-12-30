@@ -23,8 +23,11 @@ export default function TabBar({
         return (
           <Pressable
             key={item.id}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected: on }}
             onPress={() => onCambiar(item.id)}
-            className="flex-1 items-center justify-center gap-1 py-1"
+            className="min-h-12 flex-1 items-center justify-center gap-1 py-1"
           >
             <Text className="text-lg">{item.icon}</Text>
             <Text className={`text-[10px] font-bold ${on ? 'text-brand-dark' : 'text-slate-400'}`}>

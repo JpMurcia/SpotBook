@@ -2,6 +2,7 @@ import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { canchas, locales, reservas, turnos, usuarios, type Db } from '@spotbook/database';
 import type { ReservaConContacto } from '@spotbook/shared-types';
+import { canchaNombreSql } from '../common/nombre-cancha';
 import { DB } from '../common/database.module';
 import { LocalesService } from './locales.service';
 
@@ -31,6 +32,7 @@ export class ReservasService {
         localNombre: locales.nombre,
         canchaId: canchas.id,
         tipoDeporte: canchas.tipoDeporte,
+        canchaNombre: canchaNombreSql,
         fecha: turnos.fecha,
         horaInicio: turnos.horaInicio,
         jugadorNombre: usuarios.nombre,

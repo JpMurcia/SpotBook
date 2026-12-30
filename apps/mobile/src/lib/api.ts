@@ -4,7 +4,8 @@ import type {
   CrearReservaResponse,
   LoginInput,
   RegisterInput,
-  ReservaConDetalle,
+  ReservaPropia,
+  SolicitudCancelacion,
 } from '@spotbook/shared-types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
@@ -106,15 +107,26 @@ export const api = {
     });
     return request<CanchaConDistancia[]>(`/canchas/search?${query.toString()}`);
   },
-  reservasMe: () => request<ReservaConDetalle[]>('/reservas/me'),
+  reservasMe: () => request<ReservaPropia[]>('/reservas/me'),
+  solicitarCancelacion: (reservaId: string, motivo?: string) =>
+    request<SolicitudCancelacion>(`/reservas/${reservaId}/solicitudes-cancelacion`, {
+      method: 'POST',
+      body: JSON.stringify({ motivo }),
+    }),
   obtenerLocal: (id: string) =>
     request<{
       id: string;
       nombre: string;
       direccionTexto: string;
+      lat: number;
+      lng: number;
+      instagram: string | null;
+      facebook: string | null;
+      correoContacto: string | null;
+      whatsappContacto: string;
       fotos: { id: string; url: string; orden: number }[];
       servicios: string[];
-      canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
+      canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string; canchaNombre: string; nombre: string | null; superficie: string | null; dimensiones: string | null }[];
     }>(`/locales/${id}`),
   listarTurnos: (canchaId: string, fecha: string) =>
     request<{ id: string; horaInicio: string; duracionMinutos: number; estado: string }[]>(

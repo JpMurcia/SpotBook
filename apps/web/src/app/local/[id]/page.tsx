@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { turnoYaPaso, describirCancha } from '@/lib/formato';
 
 interface DetalleLocal {
   id: string;
@@ -13,7 +14,7 @@ interface DetalleLocal {
   facebook: string | null;
   fotos: { id: string; url: string; orden: number }[];
   servicios: string[];
-  canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string }[];
+  canchas: { id: string; tipoDeporte: string; tarifaDiurna: string; tarifaNocturna: string; canchaNombre: string; nombre: string | null; superficie: string | null; dimensiones: string | null }[];
   whatsappContacto: string;
 }
 
@@ -33,6 +34,7 @@ const DEPORTE_LABEL: Record<string, string> = {
   futbol_7: 'Fútbol 7',
   futbol_11: 'Fútbol 11',
   voleibol: 'Voleibol',
+  padel: 'Pádel',
 };
 
 const SERVICIO_LABEL: Record<string, string> = {
@@ -161,12 +163,18 @@ export default function LocalPublicoPage({ params }: { params: { id: string } })
         <div className="mt-3 flex flex-col gap-4">
           {local.canchas.map((cancha) => {
             const turnos = turnosPorCancha[cancha.id] ?? [];
-            const disponibles = turnos.filter((t) => t.estado === 'disponible');
+            const disponibles = turnos.filter(
+              (t) => t.estado === 'disponible' && !turnoYaPaso(fechaHoyBogota(), t.horaInicio),
+            );
             return (
               <div key={cancha.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <strong className="text-slate-900">
-                  {DEPORTE_LABEL[cancha.tipoDeporte] ?? cancha.tipoDeporte}
-                </strong>
+                <strong className="text-slate-900">{cancha.canchaNombre}</strong>
+                {cancha.nombre && (
+                  <span className="ml-2 text-xs text-ink-muted">{DEPORTE_LABEL[cancha.tipoDeporte]}</span>
+                )}
+                {describirCancha(cancha) && (
+                  <p className="text-xs text-ink-muted">{describirCancha(cancha)}</p>
+                )}
                 {disponibles.length === 0 ? (
                   <p className="mt-2 text-sm text-ink-muted">Sin horarios disponibles hoy.</p>
                 ) : (
