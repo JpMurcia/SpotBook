@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, Linking, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import type { CrearReservaResponse } from '@spotbook/shared-types';
 import type { DatosReserva } from '../lib/types';
@@ -12,11 +13,13 @@ export default function ConfirmarReservaScreen({
   datos,
   onVolver,
   onSesionExpirada,
+  onVerReservas,
 }: {
   turnoId: string;
   datos: DatosReserva;
   onVolver: () => void;
   onSesionExpirada: () => void;
+  onVerReservas: () => void;
 }) {
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState<CrearReservaResponse | null>(null);
@@ -45,7 +48,18 @@ export default function ConfirmarReservaScreen({
   if (resultado) {
     return (
       <View className="flex-1 items-center justify-center p-6">
-        <Text className="mb-4 text-xl font-bold text-slate-900">¡Reserva confirmada!</Text>
+        <Ionicons name="checkmark-circle" size={88} color="#22c55e" />
+        <Text className="mt-3 text-2xl font-extrabold text-slate-900">¡Reserva confirmada!</Text>
+        <Text className="mb-5 mt-1 text-center text-sm text-slate-600">
+          {datos.localNombre} · {datos.fechaLabel} · {datos.horaInicio}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onVerReservas}
+          className="mb-2 h-14 items-center justify-center self-stretch rounded-2xl bg-surface-dark"
+        >
+          <Text className="font-extrabold text-white">Ver mis reservas</Text>
+        </Pressable>
         {!!resultado.whatsappLink && (
           <Pressable
             accessibilityRole="button"

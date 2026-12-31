@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Campo from '../components/Campo';
+import { MODO_DEMO } from '../lib/demo';
+import { muestraIndicativo, normalizarIdentificador } from '../lib/telefono';
 import type { Usuario } from '@spotbook/shared-types';
 import { api, setAccessToken, setRefreshToken } from '../lib/api';
 import * as session from '../lib/session';
@@ -16,11 +20,14 @@ export default function LoginScreen({
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function iniciarSesion() {
+  const completo = !!identificador && !!password;
+
+  async function iniciarSesion(usuario = identificador, clave = password) {
+    if (!usuario || !clave) return;
     setCargando(true);
     setError(null);
     try {
-      const respuesta = await api.login(identificador, password);
+      const respuesta = await api.login(normalizarIdentificador(usuario), clave);
       setAccessToken(respuesta.accessToken);
       setRefreshToken(respuesta.refreshToken);
       await session.guardarSesion({
@@ -37,63 +44,82 @@ export default function LoginScreen({
   }
 
   return (
-    <View className="flex-1 justify-center bg-surface-dark px-7">
-      <View className="items-center">
-        <View className="h-16 w-16 items-center justify-center rounded-3xl bg-brand">
-          <Text className="text-3xl">📍</Text>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      className="flex-1 bg-surface-dark"
+    >
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 28 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View className="items-center">
+          <View className="h-16 w-16 items-center justify-center rounded-3xl bg-brand">
+            <Ionicons name="location" size={34} color="#0f172a" />
+          </View>
+          <Text className="mt-3 text-3xl font-extrabold text-white">SpotBook</Text>
+          <Text className="text-sm font-semibold text-brand">Tu cancha, a un toque</Text>
         </View>
-        <Text className="mt-3 text-3xl font-extrabold text-white">SpotBook</Text>
-        <Text className="text-xs font-semibold text-brand">Tu cancha, a un toque</Text>
-      </View>
 
-      <View className="mt-10">
-        <Text className="text-xs font-bold uppercase tracking-wide text-ink-subtle">
-          Teléfono o correo
-        </Text>
-        <TextInput
-          accessibilityLabel="Teléfono o email"
-          value={identificador}
-          onChangeText={setIdentificador}
-          placeholder="+57 300 000 0000"
-          placeholderTextColor="#64748b"
-          autoCapitalize="none"
-          keyboardType="email-address"
-          className="mt-1.5 h-12 rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-ink-light"
-        />
+        <View className="mt-8">
+          <Campo
+            label="Teléfono o correo"
+            indicativo={muestraIndicativo(identificador)}
+            value={identificador}
+            onChangeText={setIdentificador}
+            placeholder="300 000 0000"
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+          <Campo
+            label="Contraseña"
+            secreto
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            returnKeyType="go"
+            onSubmitEditing={() => iniciarSesion()}
+          />
+        </View>
 
-        <Text className="mt-4 text-xs font-bold uppercase tracking-wide text-ink-subtle">
-          Contraseña
-        </Text>
-        <TextInput
-          accessibilityLabel="Contraseña"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="••••••••"
-          placeholderTextColor="#64748b"
-          secureTextEntry
-          className="mt-1.5 h-12 rounded-2xl border border-white/10 bg-white/5 px-4 text-base text-ink-light"
-        />
-      </View>
+        {error && (
+          <Text accessibilityRole="alert" className="mt-4 text-sm text-red-400">
+            {error}
+          </Text>
+        )}
 
-      {error && <Text className="mt-4 text-sm text-red-400">{error}</Text>}
+        {cargando ? (
+          <ActivityIndicator className="mt-6" color="#22c55e" />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            className={`mt-6 h-14 items-center justify-center rounded-2xl bg-brand ${completo ? '' : 'opacity-50'}`}
+            onPress={() => iniciarSesion()}
+            disabled={!completo}
+          >
+            <Text className="text-base font-extrabold text-surface-dark">Iniciar sesión</Text>
+          </Pressable>
+        )}
 
-      {cargando ? (
-        <ActivityIndicator className="mt-6" color="#22c55e" />
-      ) : (
-        <Pressable accessibilityRole="button"
-          className="mt-6 h-14 items-center justify-center rounded-2xl bg-brand"
-          onPress={iniciarSesion}
-          disabled={!identificador || !password}
+        {MODO_DEMO && !cargando && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => iniciarSesion('3000000002', 'Test1234!')}
+            className="mt-3 h-14 items-center justify-center rounded-2xl border border-brand/40"
+          >
+            <Text className="text-base font-bold text-brand">Entrar con cuenta de prueba</Text>
+          </Pressable>
+        )}
+
+        <Pressable
+          accessibilityRole="button"
+          className="mt-4 min-h-12 items-center justify-center"
+          onPress={onIrARegistro}
         >
-          <Text className="text-base font-extrabold text-surface-dark">Iniciar sesión</Text>
+          <Text className="text-sm font-medium text-ink-subtle">
+            ¿No tienes cuenta? <Text className="font-bold text-brand">Regístrate</Text>
+          </Text>
         </Pressable>
-      )}
-
-      <Pressable accessibilityRole="button" className="mt-6 min-h-12 items-center justify-center" onPress={onIrARegistro}>
-        <Text className="text-xs font-medium text-ink-subtle">
-          ¿No tienes cuenta? <Text className="font-bold text-brand">Regístrate</Text>
-        </Text>
-      </Pressable>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

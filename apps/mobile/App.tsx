@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SafeAreaView, ActivityIndicator } from 'react-native';
+import { SafeAreaView, ActivityIndicator, BackHandler, Platform, StatusBar as BarraNativa } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import type { Usuario } from '@spotbook/shared-types';
 import './global.css';
@@ -64,6 +64,20 @@ export default function App() {
     })();
   }, []);
 
+  // El botón "atrás" de Android vuelve una pantalla en vez de cerrar la app.
+  useEffect(() => {
+    const atras = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (ruta.nombre === 'registro') setRuta({ nombre: 'login' });
+      else if (ruta.nombre === 'confirmarReserva') {
+        setRuta({ nombre: 'localDetalle', localId: ruta.localId, canchaId: ruta.datos.canchaId });
+      } else if (['localDetalle', 'misReservas', 'perfil'].includes(ruta.nombre)) {
+        setRuta({ nombre: 'mapa' });
+      } else return false;
+      return true;
+    });
+    return () => atras.remove();
+  }, [ruta]);
+
   function onAutenticado(usuarioAutenticado: Usuario) {
     setUsuario(usuarioAutenticado);
     setRuta({ nombre: 'mapa' });
@@ -97,9 +111,16 @@ export default function App() {
     );
   }
 
+  // Las pantallas de acceso son oscuras; el resto, claras.
+  const oscura = ruta.nombre === 'login' || ruta.nombre === 'registro';
+
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <StatusBar style="auto" />
+    <SafeAreaView
+      className={`flex-1 ${oscura ? 'bg-surface-dark' : 'bg-white'}`}
+      // SafeAreaView no descuenta la barra de estado en Android.
+      style={{ paddingTop: Platform.OS === 'android' ? BarraNativa.currentHeight : 0 }}
+    >
+      <StatusBar style={oscura ? 'light' : 'dark'} />
       <SafeAreaView className="flex-1">
         {ruta.nombre === 'login' && (
           <LoginScreen onLoginExitoso={onAutenticado} onIrARegistro={() => setRuta({ nombre: 'registro' })} />
@@ -134,6 +155,7 @@ export default function App() {
               setRuta({ nombre: 'localDetalle', localId: ruta.localId, canchaId: ruta.datos.canchaId })
             }
             onSesionExpirada={cerrarSesion}
+            onVerReservas={() => setRuta({ nombre: 'misReservas' })}
           />
         )}
         {ruta.nombre === 'misReservas' && <MisReservasScreen />}

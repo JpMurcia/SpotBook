@@ -9,6 +9,7 @@ import { server } from '../jest.setup';
 
 import App from '../../App';
 import { demoApi } from '../../src/lib/demo';
+import { normalizarIdentificador } from '../../src/lib/telefono';
 
 const CENTRO = { lat: 1.6144, lng: -75.6062, radiusKm: 5 };
 
@@ -36,8 +37,8 @@ describe('Modo demo', () => {
   });
 
   it('busca por deporte y texto', async () => {
-    expect((await demoApi.buscarCanchas(CENTRO)).length).toBe(6);
-    expect((await demoApi.buscarCanchas({ ...CENTRO, deporte: 'voleibol' })).length).toBe(2);
+    expect((await demoApi.buscarCanchas(CENTRO)).length).toBe(16);
+    expect((await demoApi.buscarCanchas({ ...CENTRO, deporte: 'voleibol' })).length).toBe(3);
     expect((await demoApi.buscarCanchas({ ...CENTRO, q: 'bosque' })).map((c) => c.local.nombre)).toEqual([
       'Cancha Sintética El Bosque',
     ]);
@@ -63,10 +64,18 @@ describe('Modo demo', () => {
     await expect(demoApi.register(nuevo)).rejects.toMatchObject({ status: 409 });
   });
 
+  it('completa el +57 sin romper correos ni números de otro país', () => {
+    expect(normalizarIdentificador('300 000 0002')).toBe('+573000000002');
+    expect(normalizarIdentificador('+57 300 000 0002')).toBe('+573000000002');
+    expect(normalizarIdentificador('573000000002')).toBe('+573000000002');
+    expect(normalizarIdentificador('+1 202 555 0100')).toBe('+12025550100');
+    expect(normalizarIdentificador(' jugador.seed@example.com ')).toBe('jugador.seed@example.com');
+  });
+
   it('la app abre sesión y lista las canchas sin red', async () => {
     render(React.createElement(App));
     await waitFor(() => screen.getByText('Iniciar sesión'));
-    fireEvent.changeText(screen.getByPlaceholderText('+57 300 000 0000'), '+573000000002');
+    fireEvent.changeText(screen.getByPlaceholderText('300 000 0000'), '300 000 0002');
     fireEvent.changeText(screen.getByPlaceholderText('••••••••'), 'Test1234!');
     fireEvent.press(screen.getByText('Iniciar sesión'));
     await waitFor(() => expect(screen.getAllByText('Complejo Deportivo Central').length).toBeGreaterThan(0));

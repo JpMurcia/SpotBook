@@ -39,7 +39,7 @@ async function mostrarPantallaLogin() {
 }
 
 async function iniciarSesionDesdeLogin() {
-  fireEvent.changeText(screen.getByPlaceholderText('+57 300 000 0000'), '+573000000001');
+  fireEvent.changeText(screen.getByPlaceholderText('300 000 0000'), '+573000000001');
   fireEvent.changeText(screen.getByPlaceholderText('••••••••'), 'password123');
   fireEvent.press(screen.getByText('Iniciar sesión'));
   // MapaScreen dispara la búsqueda con un debounce de 300ms (008) — hay que esperar a que la
@@ -106,7 +106,7 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora completa teléfono y contraseña y toca "Iniciar sesión"', () => {
-      fireEvent.changeText(screen.getByPlaceholderText('+57 300 000 0000'), '+573000000001');
+      fireEvent.changeText(screen.getByPlaceholderText('300 000 0000'), '+573000000001');
       fireEvent.changeText(screen.getByPlaceholderText('••••••••'), 'password123');
       fireEvent.press(screen.getByText('Iniciar sesión'));
     });
@@ -144,7 +144,7 @@ defineFeature(feature, (test) => {
     });
 
     when('la jugadora completa teléfono y contraseña y toca "Iniciar sesión"', () => {
-      fireEvent.changeText(screen.getByPlaceholderText('+57 300 000 0000'), '+573000000001');
+      fireEvent.changeText(screen.getByPlaceholderText('300 000 0000'), '+573000000001');
       fireEvent.changeText(screen.getByPlaceholderText('••••••••'), 'password-mala');
       fireEvent.press(screen.getByText('Iniciar sesión'));
     });

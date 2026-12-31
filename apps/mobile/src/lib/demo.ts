@@ -61,7 +61,8 @@ function cancha(
   };
 }
 
-// Copia de LOCALES_SEED (packages/database/src/seed.ts).
+// Los cinco primeros copian LOCALES_SEED (packages/database/src/seed.ts); el resto son de ejemplo,
+// solo para la demo.
 const LOCALES: LocalDemo[] = [
   {
     id: 'local-1',
@@ -117,6 +118,78 @@ const LOCALES: LocalDemo[] = [
     lng: -75.6122,
     servicios: ['wifi'],
     canchas: [cancha('cancha-6', 'futbol_5', 'Fútbol 5', 42000, 58000)],
+  },
+  {
+    id: 'local-6',
+    nombre: 'Pádel Club Los Andes',
+    direccionTexto: 'Cra. 11 #18-35, Los Andes, Florencia',
+    lat: 1.6205,
+    lng: -75.6085,
+    servicios: ['iluminacion_nocturna', 'vestidores', 'cafeteria', 'parqueadero'],
+    canchas: [
+      cancha('cancha-7', 'padel', 'Pádel · 1', 50000, 70000, { dimensiones: '20 x 10 m' }),
+      cancha('cancha-8', 'padel', 'Pádel · 2', 50000, 70000, { dimensiones: '20 x 10 m' }),
+    ],
+  },
+  {
+    id: 'local-7',
+    nombre: 'Gol 5 Las Malvinas',
+    direccionTexto: 'Cl. 3 #6-18, Las Malvinas, Florencia',
+    lat: 1.6052,
+    lng: -75.6035,
+    servicios: ['iluminacion_nocturna', 'cafeteria'],
+    canchas: [
+      cancha('cancha-9', 'futbol_5', 'Fútbol 5', 40000, 55000, { superficie: 'sintetica' }),
+      cancha('cancha-10', 'futbol_7', 'Fútbol 7', 65000, 85000, { superficie: 'sintetica' }),
+    ],
+  },
+  {
+    id: 'local-8',
+    nombre: 'La Canchita de la 16',
+    direccionTexto: 'Cl. 16 #12-04, Siete de Agosto, Florencia',
+    lat: 1.6175,
+    lng: -75.6118,
+    servicios: ['parqueadero'],
+    canchas: [cancha('cancha-11', 'futbol_7', 'Fútbol 7', 60000, 80000)],
+  },
+  {
+    id: 'local-9',
+    nombre: 'Coliseo La Estrella',
+    direccionTexto: 'Cra. 4 #20-11, La Estrella, Florencia',
+    lat: 1.6228,
+    lng: -75.6012,
+    servicios: ['vestidores', 'parqueadero'],
+    canchas: [cancha('cancha-12', 'voleibol', 'Voleibol', 32000, 45000, { dimensiones: '18 x 9 m' })],
+  },
+  {
+    id: 'local-10',
+    nombre: 'Club Deportivo Amazonía',
+    direccionTexto: 'Av. Los Fundadores #30-50, Florencia',
+    lat: 1.6255,
+    lng: -75.6071,
+    servicios: ['wifi', 'cafeteria', 'vestidores'],
+    canchas: [
+      cancha('cancha-13', 'padel', 'Pádel', 55000, 75000),
+      cancha('cancha-14', 'futbol_5', 'Fútbol 5', 48000, 65000),
+    ],
+  },
+  {
+    id: 'local-11',
+    nombre: 'Estadio El Cunduy',
+    direccionTexto: 'Barrio El Cunduy, Florencia',
+    lat: 1.6038,
+    lng: -75.6108,
+    servicios: ['iluminacion_nocturna', 'parqueadero', 'vestidores'],
+    canchas: [cancha('cancha-15', 'futbol_11', 'Fútbol 11', 100000, 140000, { superficie: 'sintetica' })],
+  },
+  {
+    id: 'local-12',
+    nombre: 'Sintética La Consolata',
+    direccionTexto: 'Cra. 14 #8-22, La Consolata, Florencia',
+    lat: 1.6101,
+    lng: -75.6141,
+    servicios: ['wifi', 'iluminacion_nocturna'],
+    canchas: [cancha('cancha-16', 'futbol_5', 'Fútbol 5', 38000, 52000, { superficie: 'sintetica' })],
   },
 ];
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView } from 'react-native';
-import type { ComponentProps } from 'react';
+import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import type { RegisterInput, Usuario } from '@spotbook/shared-types';
 import { api, ApiError, setAccessToken, setRefreshToken } from '../lib/api';
 import * as session from '../lib/session';
+import Campo from '../components/Campo';
+import { muestraIndicativo, normalizarIdentificador } from '../lib/telefono';
 
 type RolRegistro = RegisterInput['rol'];
 
@@ -33,7 +34,7 @@ export default function RegistroScreen({
     try {
       const respuesta = await api.register({
         nombre,
-        telefono,
+        telefono: normalizarIdentificador(telefono),
         email: email.trim() ? email.trim() : undefined,
         password,
         rol,
@@ -57,7 +58,7 @@ export default function RegistroScreen({
     }
   }
 
-  const formularioValido = nombre.trim().length > 0 && telefono.trim().length > 0 && password.length >= 8;
+  const formularioValido = nombre.trim().length > 0 && /^\+\d{8,15}$/.test(normalizarIdentificador(telefono)) && password.length >= 8;
 
   return (
     <ScrollView className="flex-1 bg-surface-dark" contentContainerClassName="px-7 py-10">
@@ -96,7 +97,9 @@ export default function RegistroScreen({
           label="Teléfono"
           value={telefono}
           onChangeText={setTelefono}
-          placeholder="+57 300 000 0000"
+          placeholder="300 000 0000"
+          indicativo={muestraIndicativo(telefono)}
+          ayuda="Tu celular de 10 dígitos; el +57 ya va puesto."
           keyboardType="phone-pad"
         />
         <Campo
@@ -112,7 +115,7 @@ export default function RegistroScreen({
           value={password}
           onChangeText={setPassword}
           placeholder="Mínimo 8 caracteres"
-          secureTextEntry
+          secreto
         />
       </View>
 
@@ -122,7 +125,7 @@ export default function RegistroScreen({
         <ActivityIndicator className="mt-6" color="#22c55e" />
       ) : (
         <Pressable accessibilityRole="button"
-          className="mt-6 h-14 items-center justify-center rounded-2xl bg-brand"
+          className={`mt-6 h-14 items-center justify-center rounded-2xl bg-brand ${formularioValido ? '' : 'opacity-50'}`}
           onPress={registrar}
           disabled={!formularioValido}
         >
@@ -130,18 +133,5 @@ export default function RegistroScreen({
         </Pressable>
       )}
     </ScrollView>
-  );
-}
-
-function Campo({ label, ...inputProps }: { label: string } & ComponentProps<typeof TextInput>) {
-  return (
-    <View className="mt-4">
-      <Text className="text-xs font-bold uppercase tracking-wide text-ink-subtle">{label}</Text>
-      <TextInput
-        placeholderTextColor="#64748b"
-        className="mt-1.5 h-12 rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-ink-light"
-        {...inputProps}
-      />
-    </View>
   );
 }

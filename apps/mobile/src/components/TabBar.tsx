@@ -1,12 +1,14 @@
 import { Text, Pressable, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 
 export type Pestana = 'inicio' | 'buscar' | 'reservas' | 'perfil';
 
-const ITEMS: { id: Pestana; icon: string; label: string }[] = [
-  { id: 'inicio', icon: '🏠', label: 'Inicio' },
-  { id: 'buscar', icon: '🔍', label: 'Buscar' },
-  { id: 'reservas', icon: '📅', label: 'Reservas' },
-  { id: 'perfil', icon: '👤', label: 'Perfil' },
+const ITEMS: { id: Pestana; icon: ComponentProps<typeof Ionicons>['name']; label: string }[] = [
+  { id: 'inicio', icon: 'home', label: 'Inicio' },
+  { id: 'buscar', icon: 'search', label: 'Buscar' },
+  { id: 'reservas', icon: 'calendar', label: 'Reservas' },
+  { id: 'perfil', icon: 'person', label: 'Perfil' },
 ];
 
 export default function TabBar({
@@ -29,8 +31,12 @@ export default function TabBar({
             onPress={() => onCambiar(item.id)}
             className="min-h-12 flex-1 items-center justify-center gap-1 py-1"
           >
-            <Text className="text-lg">{item.icon}</Text>
-            <Text className={`text-[10px] font-bold ${on ? 'text-brand-dark' : 'text-slate-400'}`}>
+            <Ionicons
+              name={on ? item.icon : (`${item.icon}-outline` as typeof item.icon)}
+              size={22}
+              color={on ? '#16a34a' : '#64748b'}
+            />
+            <Text className={`text-xs font-bold ${on ? 'text-brand-dark' : 'text-slate-500'}`}>
               {item.label}
             </Text>
           </Pressable>

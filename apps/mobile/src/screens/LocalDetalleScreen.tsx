@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, ActivityIndicator, Pressable, FlatList, ScrollView, Image, Linking } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ICONO_DEPORTE } from '../lib/deportes';
 import { api } from '../lib/api';
 import { enlacesDeContacto, type DatosContacto } from '../lib/contacto';
 import { turnoYaPaso } from '../lib/horario';
@@ -172,8 +174,12 @@ export default function LocalDetalleScreen({
           ))}
         </ScrollView>
       ) : (
-        <View className="mx-4 mt-3 h-40 items-center justify-center rounded-2xl bg-slate-100">
-          <Text className="text-xs text-slate-400">Sin fotos todavía</Text>
+        <View className="mx-4 mt-3 h-40 items-center justify-center rounded-3xl bg-surface-dark">
+          <MaterialCommunityIcons
+            name={ICONO_DEPORTE[cancha?.tipoDeporte ?? 'futbol_5']}
+            size={72}
+            color="#22c55e"
+          />
         </View>
       )}
 
