@@ -5,7 +5,12 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "backgroundColor": "#0f172a"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -20,6 +25,12 @@
           "locationAlwaysAndWhenInUsePermission": "Se usa tu ubicación para mostrar canchas cercanas en el mapa."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e4895284-df16-4cf2-8d8b-cea8065a8459"
+      }
+    },
+    "owner": "jpmurcia"
   }
 }
