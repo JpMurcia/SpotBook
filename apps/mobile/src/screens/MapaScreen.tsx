@@ -4,6 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import type { CanchaConDistancia, TipoDeporte, Usuario } from '@spotbook/shared-types';
 import { api } from '../lib/api';
+import { MODO_DEMO, UBICACION_DEMO } from '../lib/demo';
 
 const DEPORTES: TipoDeporte[] = ['futbol_5', 'futbol_7', 'futbol_11', 'voleibol', 'padel'];
 
@@ -50,10 +51,16 @@ export default function MapaScreen({
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // En Android, MapView cierra la app si se compiló sin clave de Google Maps.
-  const hayMapa = Platform.OS !== 'android' || !!process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const hayMapa =
+    !MODO_DEMO && (Platform.OS !== 'android' || !!process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY);
 
   useEffect(() => {
     (async () => {
+      // La demo no pide GPS: sus canchas están en Florencia.
+      if (MODO_DEMO) {
+        setUbicacion(UBICACION_DEMO);
+        return;
+      }
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         setError('Se necesita permiso de ubicación para buscar canchas cercanas.');

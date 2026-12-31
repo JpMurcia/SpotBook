@@ -47,13 +47,15 @@ Desde `apps/mobile`, con una cuenta de Expo:
 ```bash
 npx eas-cli@latest login
 npx eas-cli@latest init
-npx eas-cli@latest build -p android --profile preview
+npx eas-cli@latest build -p android --profile preview      # demo sin red
 ```
 
-- **Backend**: `eas.json` fija `EXPO_PUBLIC_API_URL` a una IP de red local. Ajústala si cambia; el
-  teléfono debe estar en la misma red y el backend encendido.
-- **Mapa**: requiere `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (variable del entorno `preview` en EAS).
-  Sin ella el APK muestra solo la lista de canchas.
+- **`preview` (modo demo, sin red)**: `EXPO_PUBLIC_MODO_DEMO=1`. Datos del seed en memoria
+  (`src/lib/demo.ts`): se borran al cerrar la app. Sin mapa, fotos ni WhatsApp. Entra con el
+  jugador de prueba del seed. No publiques este APK.
+- **`produccion`**: usa el backend real. Antes de compilar cambia `EXPO_PUBLIC_API_URL` en
+  `eas.json` por la URL https de tu servidor, y configura `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`
+  en el entorno `production` de EAS para el mapa.
 
 **Estado de verificación de `003-login-movil`** (Principio III): el contrato HTTP
 (`/auth/login`, `/auth/register`, `/auth/refresh`) quedó validado contra el backend real —

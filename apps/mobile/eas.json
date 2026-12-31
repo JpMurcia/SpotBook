@@ -10,7 +10,16 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.2:3001"
+        "EXPO_PUBLIC_MODO_DEMO": "1"
+      }
+    },
+    "produccion": {
+      "environment": "production",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://CAMBIAR-POR-TU-BACKEND"
       }
     }
   }

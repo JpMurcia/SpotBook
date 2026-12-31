@@ -3,6 +3,7 @@ import { View, Text, Pressable, ActivityIndicator, Linking, ScrollView } from 'r
 import { api, ApiError } from '../lib/api';
 import type { CrearReservaResponse } from '@spotbook/shared-types';
 import type { DatosReserva } from '../lib/types';
+import { MODO_DEMO } from '../lib/demo';
 
 const formatoMoneda = (n: number) => `$${n.toLocaleString('es-CO')}`;
 
@@ -45,12 +46,15 @@ export default function ConfirmarReservaScreen({
     return (
       <View className="flex-1 items-center justify-center p-6">
         <Text className="mb-4 text-xl font-bold text-slate-900">¡Reserva confirmada!</Text>
-        <Pressable accessibilityRole="button"
-          className="my-2 rounded-lg bg-brand px-6 py-3.5"
-          onPress={() => Linking.openURL(resultado.whatsappLink)}
-        >
-          <Text className="font-semibold text-surface-dark">Contactar al local por WhatsApp</Text>
-        </Pressable>
+        {!!resultado.whatsappLink && (
+          <Pressable
+            accessibilityRole="button"
+            className="my-2 rounded-lg bg-brand px-6 py-3.5"
+            onPress={() => Linking.openURL(resultado.whatsappLink)}
+          >
+            <Text className="font-semibold text-surface-dark">Contactar al local por WhatsApp</Text>
+          </Pressable>
+        )}
         <Pressable accessibilityRole="button" onPress={onVolver} className="min-h-12 justify-center">
           <Text className="mt-3 font-medium text-brand-dark">Volver al mapa</Text>
         </Pressable>
@@ -107,7 +111,9 @@ export default function ConfirmarReservaScreen({
         <ActivityIndicator className="mt-5" color="#22c55e" />
       ) : (
         <Pressable accessibilityRole="button" className="mt-5 h-14 items-center justify-center rounded-2xl bg-brand" onPress={confirmar}>
-          <Text className="font-extrabold text-surface-dark">Confirmar y enviar por WhatsApp</Text>
+          <Text className="font-extrabold text-surface-dark">
+            {MODO_DEMO ? 'Confirmar reserva' : 'Confirmar y enviar por WhatsApp'}
+          </Text>
         </Pressable>
       )}
       <Pressable accessibilityRole="button" onPress={onVolver} className="mb-8 mt-3 min-h-12 items-center justify-center">

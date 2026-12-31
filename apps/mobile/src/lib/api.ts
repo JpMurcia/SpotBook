@@ -7,18 +7,12 @@ import type {
   ReservaPropia,
   SolicitudCancelacion,
 } from '@spotbook/shared-types';
+import { ApiError } from './apiError';
+import { demoApi, MODO_DEMO } from './demo';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3001';
 
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
-}
+export { ApiError };
 
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
@@ -78,7 +72,7 @@ async function request<T>(path: string, options: RequestInit = {}, permitirReint
   return res.json();
 }
 
-export const api = {
+const apiReal = {
   login: (identificador: string, password: string) =>
     request<AuthResponse>('/auth/login', {
       method: 'POST',
@@ -138,3 +132,6 @@ export const api = {
       body: JSON.stringify({ turnoId }),
     }),
 };
+
+/** En modo demo la app no usa la red (ver ./demo.ts). */
+export const api: typeof apiReal = MODO_DEMO ? demoApi : apiReal;
